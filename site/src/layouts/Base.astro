@@ -9,24 +9,37 @@ import { MobileNav } from "../components/MobileNav.tsx";
 import { CommandPalette } from "../components/CommandPalette.tsx";
 import { ShortcutsHelp } from "../components/ShortcutsHelp.tsx";
 import { EDITION, NEXT_EDITION } from "../lib/edition.ts";
+import { RELEASE_VERSION } from "../lib/release.ts";
+import {
+  canonicalUrl,
+  DEFAULT_DESCRIPTION,
+  jsonForScript,
+  SITE_NAME,
+  structuredData,
+  summarise,
+} from "../lib/seo.ts";
 
 interface Props {
   title: string;
   description?: string;
   /** Which top-level link to mark current. Phase and lesson pages show place in the sidebar. */
   activePage?: string;
+  /** Keep the page out of search results: the 404 page, and anything personal. */
+  noindex?: boolean;
 }
 
-const { title, description, activePage } = Astro.props;
+const { title, description, activePage, noindex = false } = Astro.props;
 
 const phases = await loadPhases();
 // Titles and links only. Counts travel once, in the JSON script below (see phaseCounts.ts).
 const navPhases = phases.map(({ slug, number, title: phaseTitle }) => ({ slug, number, title: phaseTitle }));
 const currentPath = Astro.url.pathname;
 
-const fullTitle = title === "Learn AI Engineering" ? title : `${title} · Learn AI Engineering`;
-const summary =
-  description ?? "An interactive, build-first roadmap for modern AI engineering.";
+const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const summary = summarise(description ?? DEFAULT_DESCRIPTION);
+const canonical = canonicalUrl(currentPath, Astro.site!);
+const homeUrl = canonicalUrl(href("/"), Astro.site!);
+const shareImage = new URL(href("/share.png"), Astro.site).href;
 
 // `from` is the width at which a link appears in the header; below it, it lives in the menu
 // drawer. Full class names (not `${from}:block`) so Tailwind can see them at build time.
@@ -52,6 +65,26 @@ const NAV_AFTER_PROGRESS = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={summary} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Learn AI Engineering: a free, interactive roadmap in eight phases" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      noindex ? null : (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={jsonForScript(structuredData({ title, description: summary, url: canonical, homeUrl }))}
+        />
+      )
+    }
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
 
@@ -173,7 +206,12 @@ const NAV_AFTER_PROGRESS = [
             Lessons and drills are generated from
             <code class="rounded bg-sunken px-1 py-0.5 text-[0.9em]">phases/</code> in the repo.
           </p>
-          <p>{EDITION} edition, finishing 31 December. The {NEXT_EDITION} edition will be a new release.</p>
+          <p>
+            {EDITION} edition,{" "}
+            <a class="underline transition-colors hover:text-ink" href={`${REPO}/releases/tag/${RELEASE_VERSION}`}
+              >{RELEASE_VERSION}</a
+            >. The {NEXT_EDITION} edition will be a new release.
+          </p>
         </div>
         <!--
           A <nav>, not a <p>: the shortcuts island renders a <dialog>, and a <p> may only hold

@@ -56,10 +56,10 @@ export function PhaseStack({ choices }: { choices: Choices }) {
   return (
     <details className="toc-disclosure mt-5 rounded-xl border border-line bg-raised">
       <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4">
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Your stack for this phase</span>
-          <span className="mt-0.5 block truncate text-sm text-muted">{names.join(", ")}</span>
-        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">Your stack for this phase</h2>
+          <p className="mt-0.5 truncate text-sm text-muted">{names.join(", ")}</p>
+        </div>
         <svg
           viewBox="0 0 24 24"
           className="toc-chevron size-4 shrink-0 text-muted transition-transform"

@@ -1,0 +1,6 @@
+# Crawlers only obey robots.txt at the root of a domain, so on GitHub Pages this file is for
+# mirrors and custom domains. Submit the sitemap itself in Search Console.
+User-agent: *
+Allow: /
+
+Sitemap: https://dileepadev.github.io/learn-ai-engineering/sitemap.xml

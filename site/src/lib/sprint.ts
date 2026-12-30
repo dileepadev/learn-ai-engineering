@@ -207,3 +207,14 @@ export function planSprint(input: {
 
   return { daysLeft, hoursLeft, hoursPerWeekNeeded, projectedFinish, daysToSpare, pace, phases: targets };
 }
+
+/**
+ * Condense a phase's effort line to the hours it names.
+ *
+ * The docs write these as full sentences, which is right for a phase page and far too long
+ * for a card. The full text is still shown in the phase header.
+ */
+export function shortEffort(effort: string | undefined): string | undefined {
+  const hours = /\d+(?:\s*[–-]\s*\d+)?\+?\s*hours?/i.exec(effort ?? "");
+  return hours?.[0].replace(/\s+/g, " ");
+}

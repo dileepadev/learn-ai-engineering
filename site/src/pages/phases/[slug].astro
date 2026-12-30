@@ -47,7 +47,7 @@ const pagerLink = (entry: typeof previous): PagerLink | undefined =>
   };
 ---
 
-<Docs title={`Phase ${Number(phase.data.number)}: ${phase.data.title}`} toc={toc}>
+<Docs title={`Phase ${Number(phase.data.number)}: ${phase.data.title}`} description={phase.data.goal} toc={toc}>
   <PhaseHeader
     slot="header"
     client:load

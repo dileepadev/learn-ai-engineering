@@ -10,6 +10,15 @@ on:
       - "site/**"
       - "scripts/export_curriculum.py"
       - ".github/workflows/deploy-site.yml"
+  # The same checks before a merge. Only the build job runs; nothing is deployed.
+  pull_request:
+    paths:
+      - "phases/**"
+      - "site/**"
+      - "README.md"
+      - "STACK.md"
+      - "scripts/export_curriculum.py"
+      - ".github/workflows/deploy-site.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +29,7 @@ permissions:
 # Never let two deploys race. `cancel-in-progress: false` so a queued deploy finishes
 # rather than being dropped mid-publish.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 defaults:
@@ -31,7 +40,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Full history, because the footer shows the newest release tag.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # The curriculum exporter is Python: it parses the drills with `ast`, which is the
       # only parser guaranteed to agree with the interpreter that later runs them.
@@ -72,13 +84,16 @@ jobs:
         run: npm run verify:drills
 
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: site/dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
