@@ -8,6 +8,7 @@
 
 import type { APIRoute, MarkdownHeading } from "astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import { loadChoices } from "../lib/choicesSchema.ts";
 import { href } from "../lib/href.ts";
 import { topicByLessonSlug } from "../lib/curriculum.ts";
 import type { SearchEntry } from "../lib/search.ts";
@@ -28,11 +29,21 @@ async function headingsOf(
   return headings.filter((heading) => depths.includes(heading.depth));
 }
 
+/** Every cloud, language and tool name, so searching "aws" or "qdrant" finds the page. */
+function pathWords(): string {
+  const { clouds, languages, tools } = loadChoices();
+  return [...clouds, ...languages, ...tools.flatMap((category) => category.options)]
+    .map((option) => option.name)
+    .concat("stack typescript cloud gcp vertex")
+    .join(" ");
+}
+
 export const GET: APIRoute = async () => {
   const entries: SearchEntry[] = [
     { title: "Dashboard", href: href("/"), kind: "page", text: "home continue progress next" },
     { title: "The roadmap", href: href("/#roadmap"), kind: "page", context: "All eight phases" },
     { title: "Your progress", href: href("/progress"), kind: "page", context: "Every phase at a glance", text: "how far percent complete done status export import reset backup" },
+    { title: "Choose your path", href: href("/path"), kind: "page", context: "Your cloud, language and tools", text: pathWords() },
     { title: "About", href: href("/about"), kind: "page", text: "how this site works" },
   ];
 

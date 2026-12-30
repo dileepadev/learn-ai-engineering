@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { href } from "../lib/href.ts";
+import { href, REPO } from "../lib/href.ts";
 import { loadPhases, countsBySlug } from "../lib/phaseList.ts";
 import { PHASE_COUNTS_ID, serialiseCounts } from "../lib/phaseCounts.ts";
 import { HeaderProgress } from "../components/HeaderProgress.tsx";
@@ -32,13 +32,14 @@ const summary =
 // drawer. Full class names (not `${from}:block`) so Tailwind can see them at build time.
 // "Progress" is not in this list: it is its own component and shows at every width, because
 // being unable to find your progress was the problem it was added to solve.
-const SHOW_FROM = { md: "md:block", lg: "lg:block" } as const;
+const SHOW_FROM = { md: "md:block", lg: "lg:block", xl: "xl:block" } as const;
 const NAV_BEFORE_PROGRESS = [
   { label: "Dashboard", route: "/", page: "dashboard", from: "md" },
   { label: "Roadmap", route: "/#roadmap", page: "roadmap", from: "md" },
 ] as const;
 const NAV_AFTER_PROGRESS = [
-  // `lg`, not `md`: with the labelled Progress button, a 768px header has no room for it.
+  // Later than the rest: with the labelled Progress button, narrower headers have no room.
+  { label: "Path", route: "/path", page: "path", from: "xl" },
   { label: "Role", route: "/role", page: "role", from: "lg" },
   { label: "About", route: "/about", page: "about", from: "lg" },
 ] as const;
@@ -181,13 +182,14 @@ const NAV_AFTER_PROGRESS = [
           server sent and throws (React error #418) on every page.
         -->
         <nav class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Footer">
+          <a class="transition-colors hover:text-ink" href={href("/path")}>Choose your path</a>
           <a class="transition-colors hover:text-ink" href={href("/role")}>The role</a>
           <a class="transition-colors hover:text-ink" href={href("/about")}>About</a>
           <a class="transition-colors hover:text-ink" href={href("/progress")}>Your progress</a>
           <ShortcutsHelp client:idle />
           <a
             class="transition-colors hover:text-ink"
-            href="https://github.com/dileepadev/learn-ai-engineering"
+            href={REPO}
             rel="noreferrer">Source on GitHub</a
           >
         </nav>

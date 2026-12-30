@@ -32,3 +32,6 @@ export function isSamePath(a: string, b: string): boolean {
   const trim = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, "") : path);
   return trim(a) === trim(b);
 }
+
+/** The repository, for "source" links. */
+export const REPO = "https://github.com/dileepadev/learn-ai-engineering";

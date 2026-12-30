@@ -5,8 +5,11 @@ import { ExitCriteria } from "../../components/ExitCriteria.tsx";
 import { PhaseHeader } from "../../components/PhaseHeader.tsx";
 import { PartATopicList } from "../../components/PartATopicList.tsx";
 import { PartsTracker } from "../../components/PartsTracker.tsx";
+import { PhaseStack } from "../../components/StackSummary.tsx";
 import { Pager, type PagerLink } from "../../components/Pager.tsx";
 import type { TocItem } from "../../components/OnThisPage.tsx";
+import { forPhase } from "../../lib/choices.ts";
+import { loadChoices } from "../../lib/choicesSchema.ts";
 import { PHASE_WITH_LESSONS } from "../../lib/curriculum.ts";
 import { loadPhases } from "../../lib/phaseList.ts";
 
@@ -56,6 +59,8 @@ const pagerLink = (entry: typeof previous): PagerLink | undefined =>
     effort={phase.data.effort}
     counts={meta.counts}
   />
+
+  <PhaseStack client:load choices={forPhase(loadChoices(), Number(phase.data.number))} />
 
   {hasLessons && <PartATopicList client:load />}
 

@@ -31,7 +31,7 @@ Huyen splits any AI application stack into three layers — application developm
 | Evals | 56% | [Phase 6](06-evals-and-observability.md), seeded in phases 3 and 4 |
 | Agents | 50% (July) / 14.4% (January) | [Phase 5](05-agents.md) |
 | RAG | 26% / 35.9% | [Phase 4](04-rag.md) |
-| AWS · Docker · CI/CD · Kubernetes | 40.1% · 31.0% · 29.3% · 29.1% | [Phase 1](01-foundations.md), [Phase 7](07-production.md) |
+| Cloud (AWS, Azure, GCP) · Docker · CI/CD · Kubernetes | 40.1% for AWS alone · 31.0% · 29.3% · 29.1% | [Phase 1](01-foundations.md), [Phase 7](07-production.md) |
 | Fine-tuning | 26% / 8.5% | [Phase 7](07-production.md) — an afternoon, on purpose |
 | PyTorch | 33% / 22.0% | Not taught: this roadmap does not train models |
 | TypeScript · React | 23.4% · 14.8% | Not taught: the curriculum is Python-only by design |

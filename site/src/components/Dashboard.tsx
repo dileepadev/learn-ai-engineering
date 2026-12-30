@@ -4,6 +4,8 @@ import { ProgressRing, ProgressBar } from "./ProgressRing.tsx";
 import { SprintPanel } from "./SprintPanel.tsx";
 import { EDITION } from "../lib/edition.ts";
 import { emit, OPEN_SEARCH } from "../lib/events.ts";
+import { pathNames, resolvePath } from "../lib/choices.ts";
+import type { Choices } from "../lib/choicesSchema.ts";
 import {
   currentPhase,
   describeBreakdown,
@@ -28,6 +30,7 @@ export interface PhaseMeta {
 
 interface DashboardProps {
   phases: PhaseMeta[];
+  choices: Choices;
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -73,7 +76,7 @@ function StatusPill({ status }: { status: Status }) {
  * "Continue" card is the single loudest element on the page — the site should tell you
  * what to do, not present a menu and leave you to choose.
  */
-export function Dashboard({ phases }: DashboardProps) {
+export function Dashboard({ phases, choices }: DashboardProps) {
   const state = useProgress();
   const hydrated = useHydrated();
 
@@ -174,8 +177,24 @@ export function Dashboard({ phases }: DashboardProps) {
         </div>
       )}
 
-      {/* ---- The year-end plan: how much is left, and the pace it takes ---- */}
+      {/* ---- The plan: how much is left, and the pace it takes ---- */}
       <SprintPanel phases={phases} />
+
+      {/* ---- The chosen stack, and the way to change it ---- */}
+      <a
+        href={href("/path")}
+        className="group mt-4 flex flex-col gap-1 rounded-xl border border-line bg-raised px-5 py-4 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:gap-6"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Your path</span>
+          <span className="mt-0.5 block text-sm text-muted">
+            {pathNames(choices, resolvePath(choices, state.path)).join(", ")}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-medium text-accent group-hover:underline">
+          Choose your cloud, language and tools →
+        </span>
+      </a>
 
       {/* ---- Phase 1 topic strip: what have I done, what remains ---- */}
       <section className="mt-14">

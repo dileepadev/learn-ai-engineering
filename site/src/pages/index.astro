@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { Dashboard } from "../components/Dashboard.tsx";
+import { loadChoices } from "../lib/choicesSchema.ts";
 import { loadPhases } from "../lib/phaseList.ts";
 
 const phases = await loadPhases();
@@ -11,5 +12,5 @@ const phases = await loadPhases();
     `client:load` rather than `client:idle`: this island *is* the page, and every number
     on it comes from localStorage. Deferring it would show a fully empty dashboard first.
   -->
-  <Dashboard client:load phases={phases} />
+  <Dashboard client:load phases={phases} choices={loadChoices()} />
 </Base>
