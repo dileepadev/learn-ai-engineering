@@ -1,8 +1,10 @@
 # Phase 2 — LLMs & Model APIs
 
-**Goal:** A working engineer's mental model of LLMs, and real fluency with the APIs — hosted frontier models and local open-weight models — including streaming, failure handling, and cost.
-**You build:** A terminal chat client from scratch, no frameworks, speaking to both a hosted model and a local one.
-**Effort:** ~15–25 hours.
+- **Goal:** A working engineer's mental model of LLMs, and real fluency with the APIs — hosted frontier models and local open-weight models — including streaming, failure handling, and cost.
+- **You build:** A terminal chat client from scratch, no frameworks, speaking to both a hosted model and a local one.
+- **Effort:** ~15–25 hours.
+- **Free path:** Ollama on your machine for the local half, and the Gemini API's free tier for the hosted half. Google uses free-tier prompts to improve its products, so send nothing private.
+- **Paid cost:** About $5, the smallest Claude credit purchase. 300 chat turns of 2,000 tokens in and 500 out on Sonnet 5.6 use about $3 of it. Prices as of December 2026.
 
 ## Why this phase exists
 

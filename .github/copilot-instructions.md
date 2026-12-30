@@ -38,10 +38,10 @@ Older `claude-3-*` identifiers are wrong in this repo:
 
 | Model | ID |
 | --- | --- |
-| Fable 5 | `claude-fable-5` |
-| Opus 5 | `claude-opus-5` |
-| Sonnet 5 | `claude-sonnet-5` |
-| Haiku 4.5 | `claude-haiku-4-5-20251001` |
+| Fable 5.2 | `claude-fable-5-2` |
+| Opus 5.6 | `claude-opus-5-6` |
+| Sonnet 5.6 | `claude-sonnet-5-6` |
+| Haiku 5.5 | `claude-haiku-5-5` |
 
 ## Commits
 

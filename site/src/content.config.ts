@@ -34,6 +34,9 @@ const phases = defineCollection({
     goal: z.string().optional(),
     youBuild: z.string().optional(),
     effort: z.string().optional(),
+    /** Required: no phase ships without a way to do it for free and an honest price. */
+    freePath: z.string(),
+    paidCost: z.string(),
     exitCriteria: z.array(exitCriterion),
     /** The doc's own wording: "Exit criteria" everywhere except the capstone's "Done means". */
     exitCriteriaHeading: z.string().default("Exit criteria"),
@@ -72,9 +75,6 @@ const lessons = defineCollection({
   schema: z.object({
     title: z.string(),
     number: z.string(),
-    goal: z.string().optional(),
-    youBuild: z.string().optional(),
-    effort: z.string().optional(),
     exitCriteria: z.array(exitCriterion),
     /** The doc's own wording: "Exit criteria" everywhere except the capstone's "Done means". */
     exitCriteriaHeading: z.string().default("Exit criteria"),

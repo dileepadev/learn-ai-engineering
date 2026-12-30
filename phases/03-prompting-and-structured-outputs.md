@@ -1,8 +1,10 @@
 # Phase 3 — Prompt Engineering & Structured Outputs
 
-**Goal:** Treat prompts as engineered artifacts — versioned, tested, measurable — and make LLMs produce output your code can actually consume: validated JSON and tool calls.
-**You build:** A document-extraction pipeline with a measured accuracy number.
-**Effort:** ~15–25 hours.
+- **Goal:** Treat prompts as engineered artifacts — versioned, tested, measurable — and make LLMs produce output your code can actually consume: validated JSON and tool calls.
+- **You build:** A document-extraction pipeline with a measured accuracy number.
+- **Effort:** ~15–25 hours.
+- **Free path:** The same two as Phase 2. Both can return JSON that follows a schema and both can call tools, so compare a small local model with the larger hosted one.
+- **Paid cost:** About $3. 20 runs over 30 documents (2,000 tokens in, 500 out each) cost about $0.30 on Haiku 5.5, and 5 runs on Opus 5.6 add about $2.70. Prices as of December 2026.
 
 ## Why this phase exists
 

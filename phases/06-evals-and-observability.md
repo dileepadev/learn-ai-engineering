@@ -1,8 +1,10 @@
 # Phase 6 — Evaluation, Testing & Observability
 
-**Goal:** Make quality measurable and regressions catchable: golden sets, LLM-as-judge, tracing, and evals wired into CI.
-**You build:** A 50+ case eval suite and full tracing for your Phase 4–5 apps, with a regression gate in CI.
-**Effort:** ~25–35 hours.
+- **Goal:** Make quality measurable and regressions catchable: golden sets, LLM-as-judge, tracing, and evals wired into CI.
+- **You build:** A 50+ case eval suite and full tracing for your Phase 4–5 apps, with a regression gate in CI.
+- **Effort:** ~25–35 hours.
+- **Free path:** promptfoo, DeepEval, and self-hosted Langfuse are open source, and Langfuse's free cloud plan covers 50,000 units a month. Judge with the Gemini API's free tier, and keep the repo public so GitHub Actions is free.
+- **Paid cost:** $15 to $30. One run of 50 cases costs about $1.35, with answers from Sonnet 5.6 and an Opus 5.6 judge, and you will run it 10 to 20 times. The Batches API halves it. Prices as of December 2026.
 
 ## Why this phase exists
 
