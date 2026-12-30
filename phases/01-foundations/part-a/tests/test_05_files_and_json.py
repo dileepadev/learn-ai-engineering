@@ -1,4 +1,4 @@
-"""Tests for topic 05 — Files & data.
+"""Tests for topic 05, Files & data.
 
 `tmp_path` is a built-in pytest fixture: each test that names it as a parameter
 gets a fresh, empty directory, cleaned up afterwards. Never write test files
@@ -24,8 +24,8 @@ def test_read_json_object_parses_a_file(tmp_path: Path) -> None:
 
 def test_read_json_object_handles_non_ascii(tmp_path: Path) -> None:
     path = tmp_path / "payload.json"
-    path.write_text('{"city": "Kandy — Sri Lanka"}', encoding="utf-8")
-    assert t.read_json_object(path) == {"city": "Kandy — Sri Lanka"}
+    path.write_text('{"city": "Malmö, Sweden"}', encoding="utf-8")
+    assert t.read_json_object(path) == {"city": "Malmö, Sweden"}
 
 
 def test_read_json_object_propagates_missing_file(tmp_path: Path) -> None:

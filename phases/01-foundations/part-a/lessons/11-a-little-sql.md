@@ -1,9 +1,9 @@
-# 11 — A little SQL
+# 11 · A little SQL
 
 > **Drills:** `sql/drills.sql` · **Run it:** see "Getting a database" below
 
 The phase doc scopes this tightly: "`SELECT`, `JOIN`, `GROUP BY`, indexes at a practical
-level." That is the whole ask. You are not becoming a DBA — you are learning enough Postgres
+level." That is the whole ask. You are not becoming a DBA; you are learning enough Postgres
 that Phase 4 is about retrieval quality rather than about SQL syntax.
 
 The reason it is in Phase 1 at all: from Phase 4 onward your app data, your embeddings, and
@@ -30,7 +30,7 @@ docker compose -f sql/docker-compose.yml logs -f    # wait for "ready to accept 
 ```
 
 Port **5433**, not the default 5432, so it cannot collide with anything already running.
-`schema.sql` and `seed.sql` load automatically on first start — Postgres runs everything in
+`schema.sql` and `seed.sql` load automatically on first start: Postgres runs everything in
 `/docker-entrypoint-initdb.d` when the data directory is empty.
 
 Open a shell:
@@ -119,7 +119,7 @@ JOIN sources AS s ON s.id = d.source_id;
 - `LEFT JOIN` keeps every row from the left table, filling NULLs where the right has no match.
 
 The difference matters more than it looks. "How many chunks does each document have?" with an
-inner join silently **omits documents that have no chunks** — which are exactly the documents
+inner join silently **omits documents that have no chunks**, which are exactly the documents
 your ingestion pipeline failed on, and exactly the ones you needed to find. Use `LEFT JOIN`
 whenever the answer should include zeroes.
 
@@ -144,7 +144,7 @@ alternative is a made-up answer.
 Aggregates: `COUNT(*)`, `SUM`, `AVG`, `MIN`, `MAX`.
 
 `COUNT(*)` counts rows; `COUNT(column)` counts **non-NULL** values in that column. On a
-`LEFT JOIN` this is the difference between 1 and 0 for a document with no chunks — the
+`LEFT JOIN` this is the difference between 1 and 0 for a document with no chunks: the
 outer-joined row exists, so `COUNT(*)` sees it, but its columns are NULL, so `COUNT(c.id)`
 does not. Use `COUNT(c.id)` when you want a true zero.
 
@@ -160,7 +160,7 @@ CREATE INDEX idx_documents_source_id ON documents (source_id);
 What you need to know at this level:
 
 - Index the columns you **filter** or **join** on, not the ones you display.
-- Primary keys are indexed automatically. Foreign keys are **not** — index them yourself. This
+- Primary keys are indexed automatically. Foreign keys are **not**: index them yourself. This
   is the single highest-value index most schemas are missing.
 - Indexes cost write speed and disk. Do not index everything.
 - `EXPLAIN ANALYZE <query>` shows the plan and the real timing. `Seq Scan` on a large table in
@@ -172,18 +172,18 @@ every query scans every vector.
 
 ## Where this shows up later
 
-- **Phase 4** — documents, chunks, and embeddings in Postgres; retrieval is a `SELECT` with an
+- **Phase 4**: documents, chunks, and embeddings in Postgres; retrieval is a `SELECT` with an
   `ORDER BY` on vector distance, joined back to metadata.
-- **Phase 6** — eval runs stored and aggregated per metric with `GROUP BY`.
-- **Phase 7** — reading query plans when retrieval gets slow under real load.
+- **Phase 6**: eval runs stored and aggregated per metric with `GROUP BY`.
+- **Phase 7**: reading query plans when retrieval gets slow under real load.
 
 ## Resources
 
-The phase doc recommends [SQLBolt](https://sqlbolt.com) — interactive, and genuinely an
+The phase doc recommends [SQLBolt](https://sqlbolt.com): interactive, and genuinely an
 afternoon. Do it before or alongside `sql/drills.sql`.
 
 ## Do the drills
 
 `sql/drills.sql` has twelve questions in rough order of difficulty, each with the expected
 result described in a comment. Write the query, run it in `psql`, compare. Answers are in
-`sql/solutions.sql` — same rule as everywhere else here: try first.
+`sql/solutions.sql`, same rule as everywhere else here: try first.

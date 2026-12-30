@@ -376,7 +376,7 @@ def lesson_title(path: Path) -> str:
     """The lesson's display title, taken from its leading H1.
 
     Args:
-        path: A lesson markdown file whose first heading is `# NN — Title`.
+        path: A lesson markdown file whose first heading is `# NN · Title`.
 
     Returns:
         The title with the numeric prefix stripped.
@@ -387,8 +387,8 @@ def lesson_title(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
             heading = line.removeprefix("# ").strip()
-            # "01 — Core mechanics" -> "Core mechanics" (em dash, as the lessons use).
-            _, separator, tail = heading.partition("—")
+            # "01 · Core mechanics" -> "Core mechanics".
+            _, separator, tail = heading.partition("·")
             return tail.strip() if separator else heading
     raise ValueError(f"{path} has no H1 heading to use as a title")
 

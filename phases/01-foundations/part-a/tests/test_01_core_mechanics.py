@@ -1,4 +1,4 @@
-"""Tests for topic 01 — Core mechanics.
+"""Tests for topic 01, Core mechanics.
 
 Every test here is also a specification: if a docstring in the drill file is
 ambiguous, the assertion below is the answer.

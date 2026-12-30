@@ -1,6 +1,6 @@
 # The learning site
 
-The interactive front end for this roadmap — a static [Astro](https://astro.build) app
+The interactive front end for this roadmap, a static [Astro](https://astro.build) app
 deployed to GitHub Pages at
 **[dileepadev.github.io/learn-ai-engineering](https://dileepadev.github.io/learn-ai-engineering/)**.
 
@@ -11,7 +11,7 @@ No backend, no database, no accounts. Everything runs in the browser.
 - **A dashboard** that answers the five questions you arrive with: what am I learning, where
   am I, what have I finished, what should I do next, how far along am I overall.
 - **Real drills.** Phase 1's exercises are graded by the repo's actual pytest suites, running
-  in the browser through [Pyodide](https://pyodide.org) — CPython 3.14 compiled to WebAssembly.
+  in the browser through [Pyodide](https://pyodide.org), CPython 3.14 compiled to WebAssembly.
   You get the real assertion, the real traceback, in about a second.
 - **Comprehension checks** between each lesson and its drills, aimed at the specific
   misconceptions the lesson warns about.
@@ -35,14 +35,14 @@ No backend, no database, no accounts. Everything runs in the browser.
 
 **`phases/` is the source of truth. This site is derived from it.**
 
-To fix a lesson, edit the markdown in `phases/` — never the site. `src/generated/` is
+To fix a lesson, edit the markdown in `phases/`, never the site. `src/generated/` is
 rebuilt on every build and is gitignored, so it cannot go stale.
 
 | Content | Where it comes from |
 | --- | --- |
 | Roadmap docs and Part A lessons | `phases/**/*.md`, read at build time by `src/lib/loaders.ts` |
 | Drills, tests, solutions | `scripts/export_curriculum.py` → `src/generated/` |
-| Comprehension checks | `src/content/checks.json` — the only site-authored content |
+| Comprehension checks | `src/content/checks.json`, the only site-authored content |
 
 ## Commands
 
@@ -67,7 +67,7 @@ The last two need a server already running (`npm run dev` or `npm run preview`).
 ### `verify:drills` is the one that matters
 
 The site's whole premise is that the repo's pytest suites run in a browser. Nothing else
-catches a change that breaks that — `uv run pytest` passes on CPython whether or not WASM
+catches a change that breaks that: `uv run pytest` passes on CPython whether or not WASM
 agrees, and an Astro build never executes a drill. This script does three things per topic:
 
 1. Reassembles the drill module from its exported parts and checks it reproduces the file on
@@ -93,14 +93,14 @@ once, `npx astro dev logs` shows the output and `npx astro dev stop` stops the s
 
 - **A Web Worker hosts Pyodide.** `pytest.main()` blocks; on the main thread it would freeze
   the page. The worker boots on idle when a lesson loads, so the runtime is warm by the time
-  you scroll to the drills. Learner code executes inside the WASM sandbox — no network, no
+  you scroll to the drills. Learner code executes inside the WASM sandbox: no network, no
   host filesystem.
 - **`src/workers/driver.py` is shared** between the worker and `verify:drills`, imported as
   raw text, so the code the browser runs is the code CI exercises.
 - **The payload is split.** Drill, solution, and test source is ~340KB across the twelve
   topics; the dashboard needs none of it. `curriculum.json` is a 13KB index every page loads,
   and `topics/<id>.json` is fetched only on the lesson page that needs it.
-- **Some drills omit an import on purpose** — topic 09 expects you to reach for `functools`,
+- **Some drills omit an import on purpose**: topic 09 expects you to reach for `functools`,
   topic 08 for `itertools.islice`. The UI therefore exposes an editable module preamble.
   Without it those topics would be impossible to finish here.
 - **Tailwind runs as a Vite plugin** (`@tailwindcss/vite`). Under Astro 6 it went through

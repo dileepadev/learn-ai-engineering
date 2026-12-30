@@ -1,4 +1,4 @@
-"""Tests for topic 08 — Generators & iterators.
+"""Tests for topic 08, Generators & iterators.
 
 Several tests here assert on laziness rather than values: they check that no
 work has happened before the caller asks for the first item. Returning a list

@@ -1,4 +1,4 @@
-"""Topic 02 — Functions, properly.
+"""Topic 02, Functions, properly.
 
 Read `lessons/02-functions.md` first.
 
@@ -13,7 +13,7 @@ from collections.abc import Callable
 def append_tag(tag: str, tags: list[str] | None = None) -> list[str]:
     """Append `tag` to `tags`, creating a fresh list when none is given.
 
-    The signature already uses the `None` sentinel — your job is the body. The
+    The signature already uses the `None` sentinel; your job is the body. The
     test calls this twice with no `tags` argument and asserts the second call
     does not see the first call's data.
 
@@ -76,7 +76,7 @@ def make_counter() -> Callable[[], int]:
     """Build a function that returns 1, then 2, then 3, ... on each call.
 
     Exercises closures and `nonlocal`. Two counters built by two separate calls
-    to `make_counter()` must be independent — the test checks that.
+    to `make_counter()` must be independent; the test checks that.
 
     Returns:
         A zero-argument function yielding successive integers from 1.
@@ -89,7 +89,7 @@ def make_price_formatter(usd_per_million: float) -> Callable[[int], str]:
 
     Configuration-by-construction: capture the rate once, then call the
     returned function without re-passing it. For a rate of 0.80, a call with
-    50_000 tokens must return exactly "$0.0400" — four decimal places.
+    50_000 tokens must return exactly "$0.0400", four decimal places.
 
     Args:
         usd_per_million: Dollars per million tokens for some model.

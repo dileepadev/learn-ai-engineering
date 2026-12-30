@@ -1,4 +1,4 @@
-"""Topic 08 — Generators & iterators: reference solutions."""
+"""Topic 08, Generators & iterators: reference solutions."""
 
 from __future__ import annotations
 

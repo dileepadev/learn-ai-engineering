@@ -1,4 +1,4 @@
--- Topic 11 — SQL drills.
+-- Topic 11, SQL drills.
 --
 -- Read lessons/11-a-little-sql.md, start the database, then work down this file.
 --

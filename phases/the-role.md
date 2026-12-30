@@ -6,8 +6,8 @@ This is the research behind the roadmap: what the job actually is, what employer
 
 An AI Engineer builds products on top of foundation models someone else trained. The work is adapting those models, evaluating them, and running them reliably in production. Training models from scratch is a different job.
 
-- **The name.** swyx coined it in [June 2023](https://www.latent.space/p/ai-engineer): a wide range of AI tasks "that used to take 5 years and a research team to accomplish in 2013, now just require API docs and a spare afternoon in 2023." He put AI Engineers on the product side of the model API — "AI Engineers should certainly view product-specific data and evals as their job" — and called that line permeable: you can still fine-tune or host a model when the product needs it.
-- **The distinction.** Chip Huyen, in [*AI Engineering*](https://newsletter.pragmaticengineer.com/p/the-ai-engineering-stack) (O'Reilly, January 2025): "AI engineering differs from ML engineering in that it's less about model development, and more about adapting and evaluating models." ML knowledge "is no longer a must-have for building AI applications," though it is "still extremely valuable" — and because outputs are open-ended, evaluation becomes "a much bigger problem."
+- **The name.** swyx coined it in [June 2023](https://www.latent.space/p/ai-engineer): a wide range of AI tasks "that used to take 5 years and a research team to accomplish in 2013, now just require API docs and a spare afternoon in 2023." He put AI Engineers on the product side of the model API ("AI Engineers should certainly view product-specific data and evals as their job") and called that line permeable: you can still fine-tune or host a model when the product needs it.
+- **The distinction.** Chip Huyen, in [*AI Engineering*](https://newsletter.pragmaticengineer.com/p/the-ai-engineering-stack) (O'Reilly, January 2025): "AI engineering differs from ML engineering in that it's less about model development, and more about adapting and evaluating models." ML knowledge "is no longer a must-have for building AI applications," though it is "still extremely valuable", and because outputs are open-ended, evaluation becomes "a much bigger problem."
 - **What postings say.** Alexey Grigorev and Valeriia Kuka read [889 AI Engineer roles posted in January 2026](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions) and summed it up as "an engineer who owns the design, evaluation, and production operation of systems built on foundation models." Fewer than 2% were traditional ML jobs. Among the AI-first roles, nearly half explicitly require backend skills and roughly a fifth expect full-stack ability.
 
 ## How it differs from ML engineering and data science
@@ -19,9 +19,9 @@ An AI Engineer builds products on top of foundation models someone else trained.
 | What gets tuned | Model choice, prompts, retrieval, tool design, sampling | Hyperparameters, architectures | Models and analyses |
 | Hardest problem | Making non-deterministic systems reliable, cheap, and fast | Model accuracy and data pipelines | Answering the right question |
 
-Huyen splits any AI application stack into three layers — application development, model development, and infrastructure. AI Engineers live mostly in the first; this roadmap covers it end to end, plus enough of the third to deploy.
+Huyen splits any AI application stack into three layers: application development, model development, and infrastructure. AI Engineers live mostly in the first; this roadmap covers it end to end, plus enough of the third to deploy.
 
-## What employers ask for — and where this roadmap teaches it
+## What employers ask for, and where this roadmap teaches it
 
 | Skill | Share of 2026 AI Engineer postings | Where it's taught |
 | --- | --- | --- |
@@ -32,17 +32,17 @@ Huyen splits any AI application stack into three layers — application developm
 | Agents | 50% (July) / 14.4% (January) | [Phase 5](05-agents.md) |
 | RAG | 26% / 35.9% | [Phase 4](04-rag.md) |
 | Cloud (AWS, Azure, GCP) · Docker · CI/CD · Kubernetes | 40.1% for AWS alone · 31.0% · 29.3% · 29.1% | [Phase 1](01-foundations.md), [Phase 7](07-production.md) |
-| Fine-tuning | 26% / 8.5% | [Phase 7](07-production.md) — an afternoon, on purpose |
+| Fine-tuning | 26% / 8.5% | [Phase 7](07-production.md): an afternoon, on purpose |
 | PyTorch | 33% / 22.0% | Not taught: this roadmap does not train models |
 | TypeScript · React | 23.4% · 14.8% | Not taught: the curriculum is Python-only by design |
 
 The samples: [390 postings at 69 companies, July 2026](https://dev.to/ali_82f3409ed625e8ba8515b/ai-engineer-roadmap-2026-what-390-job-postings-actually-require-3jdo); [889 roles in Berlin, Amsterdam, London, Los Angeles, and New York, January 2026](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions) (its table reports share of roles; parts of its text report share of all skill mentions); and [43,480 US postings since January 2026](https://axialsearch.com/insights/ai-engineering-jobs), which found Python in 62%, cloud platforms in 55%, and foundation models in 51%. LinkedIn's top three AI Engineer skills are LangChain, RAG, and PyTorch ([LinkedIn](https://www.linkedin.com/pulse/linkedin-jobs-rise-2026-25-fastest-growing-roles-us-linkedin-news-dlb1c/)).
 
-The fair reading: employers "prioritize RAG, LLM integration, Python, cloud infrastructure, and deployment skills over fine-tuning or deep research expertise" ([Grigorev and Kuka](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions)) — which is exactly the weighting of the eight phases.
+The fair reading: employers "prioritize RAG, LLM integration, Python, cloud infrastructure, and deployment skills over fine-tuning or deep research expertise" ([Grigorev and Kuka](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions)), which is exactly the weighting of the eight phases.
 
 ## What the work looks like in practice
 
-Two large 2026 practitioner surveys — [LangChain's](https://www.langchain.com/state-of-agent-engineering) (1,340 respondents, surveyed November–December 2025) and [Amplify Partners'](https://www.amplifypartners.com/blog-posts/the-2026-ai-engineering-report) (1,000+ engineers, with Notion and Vercel):
+Two large 2026 practitioner surveys, [LangChain's](https://www.langchain.com/state-of-agent-engineering) (1,340 respondents, surveyed November–December 2025) and [Amplify Partners'](https://www.amplifypartners.com/blog-posts/the-2026-ai-engineering-report) (1,000+ engineers, with Notion and Vercel):
 
 - **Agents are in production.** 57.3% have agents running in production and another 30.4% are building them (LangChain). Agent use nearly doubled in a year, and among teams using agents the share whose agents can write data rose from 52% to 89% (Amplify).
 - **Quality is the blocker.** Quality is the biggest barrier to production, named by a third of respondents; latency is second at 20% (LangChain). 61% say hallucinations are where agents fail or frustrate them most (Amplify).
@@ -55,11 +55,11 @@ Two large 2026 practitioner surveys — [LangChain's](https://www.langchain.com/
 
 ## Titles you'll see
 
-- **Applied AI Engineer** — the general role. Mistral AI and Goldman Sachs both hire under it ([interview reports](https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/interview/01-interview-process.md)).
-- **AI Product Engineer** — AI features in the product, often full-stack. PostHog uses the title and runs a paid, full-day work trial.
-- **Agentic AI Engineer** — agent specialists. Eightfold.ai's loop includes a three-day take-home to build one.
-- **AI Architect** — a senior design role over AI systems; [Robert Half](https://www.roberthalf.com/us/en/insights/salary-guide/technology.html) lists 2027 starting pay of $145,250–$204,000.
-- **Forward Deployed Engineer (FDE)** — "engineers who work within client organizations to build, implement, and deploy software or AI models" ([TechCrunch](https://techcrunch.com/2026/07/30/forward-deployed-engineers-are-the-ai-industrys-latest-talent-obsession/)). Palantir popularized the title and was using it by 2009 ([Wikipedia](https://en.wikipedia.org/wiki/Forward_Deployed_Engineer)). The evidence:
+- **Applied AI Engineer**: the general role. Mistral AI and Goldman Sachs both hire under it ([interview reports](https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/interview/01-interview-process.md)).
+- **AI Product Engineer**: AI features in the product, often full-stack. PostHog uses the title and runs a paid, full-day work trial.
+- **Agentic AI Engineer**: agent specialists. Eightfold.ai's loop includes a three-day take-home to build one.
+- **AI Architect**: a senior design role over AI systems; [Robert Half](https://www.roberthalf.com/us/en/insights/salary-guide/technology.html) lists 2027 starting pay of $145,250–$204,000.
+- **Forward Deployed Engineer (FDE)**: "engineers who work within client organizations to build, implement, and deploy software or AI models" ([TechCrunch](https://techcrunch.com/2026/07/30/forward-deployed-engineers-are-the-ai-industrys-latest-talent-obsession/)). Palantir popularized the title and was using it by 2009 ([Wikipedia](https://en.wikipedia.org/wiki/Forward_Deployed_Engineer)). The evidence:
   - Indeed and the Financial Times found FDE postings rose 800% between January and September 2025, as cited by [Salesforce](https://www.salesforce.com/news/stories/forward-deployed-engineers-making-ai-jobs-more-human/). Christian & Timbers found 5% to 10% of companies planned to hire FDEs at the start of 2026, rising to 70% by the end of the second quarter ([TechCrunch](https://techcrunch.com/2026/07/30/forward-deployed-engineers-are-the-ai-industrys-latest-talent-obsession/)).
   - OpenAI launched the OpenAI Deployment Company in May 2026 with $4 billion from 19 partners; buying the consultancy Tomoro gave it a base of 150 FDEs ([Constellation Research](https://www.constellationr.com/insights/news/openai-launches-openai-deployment-company-acquires-tomoro)).
   - Anthropic committed $100 million in October 2026, aiming to train 10,000 "Frontier Deployed Engineers" at partner and customer companies by the end of 2027 ([Anthropic](https://www.anthropic.com/news/claude-frontier-academy)).
@@ -71,7 +71,7 @@ Two large 2026 practitioner surveys — [LangChain's](https://www.langchain.com/
 - **Demand.** LinkedIn's *Jobs on the Rise 2026* (7 January 2026) puts AI Engineer first among the 25 fastest-growing US jobs, measuring growth over the past three years from jobs members started January 2023 to July 2025. Its category is broad: the entry says the title "can also be known as machine learning engineers." LinkedIn's profile of the job: median prior experience of 3.7 years, most often as a Software Engineer, Data Scientist, or Full Stack Engineer; most jobs in San Francisco, New York, and Dallas; 26.2% remote and 27.1% hybrid; 23% women ([LinkedIn](https://www.linkedin.com/pulse/linkedin-jobs-rise-2026-25-fastest-growing-roles-us-linkedin-news-dlb1c/)). For young people it has been the fastest-growing title two years in a row, and LinkedIn counted 639,000 AI-related US postings from 2023 to 2025, 75,000 of them for AI engineers ([CBS News](https://www.cbsnews.com/news/artificial-intelligence-entry-level-role-linkedin-study/)).
 - **Volume.** [Axial Search](https://axialsearch.com/insights/ai-engineering-jobs) counted 43,480 US AI engineering postings from January 2026, about 1,550 a week, peaking at 2,327 in late June; California has 22% of them, New York 11%, Texas 10%.
 - **Remote work figures disagree.** Among Axial's postings that state a work model, 48% are hybrid, 32% fully remote, and 20% on-site. [SimpleApply's](https://simpleapply.ai/blog/ai-ml-engineer-job-market-2026) 30-day sample of 2,698 AI and ML engineer postings found the reverse: 64% on-site, 16% hybrid, 20% fully remote.
-- **The titles are converging.** In 2023 swyx counted ten times as many ML Engineer jobs as AI Engineer jobs on Indeed and predicted the ratio would invert within five years. By October 2026 the two titles were roughly level in SimpleApply's sample — 1,385 AI engineer and 1,337 ML engineer postings — though those counts add up to more than its stated total of 2,698, so treat them as approximate.
+- **The titles are converging.** In 2023 swyx counted ten times as many ML Engineer jobs as AI Engineer jobs on Indeed and predicted the ratio would invert within five years. By October 2026 the two titles were roughly level in SimpleApply's sample (1,385 AI engineer and 1,337 ML engineer postings) though those counts add up to more than its stated total of 2,698, so treat them as approximate.
 
 **Typical pay is $167K–$176K a year** across three 2026 datasets: SimpleApply's median posted pay for AI engineer titles is $166,850, Robert Half's mid level is $175,000, and the median in Axial Search's postings is $176,000.
 

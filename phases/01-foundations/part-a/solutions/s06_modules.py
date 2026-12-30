@@ -1,4 +1,4 @@
-"""Topic 06 — Modules & structure: reference solutions."""
+"""Topic 06, Modules & structure: reference solutions."""
 
 from __future__ import annotations
 

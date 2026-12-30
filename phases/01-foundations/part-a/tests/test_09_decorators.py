@@ -1,4 +1,4 @@
-"""Tests for topic 09 — Decorators & context managers."""
+"""Tests for topic 09, Decorators & context managers."""
 
 from __future__ import annotations
 

@@ -127,7 +127,7 @@ export function rewriteLinks(markdown: string, options: RewriteOptions): string 
  * own header from it, so leaving it in the body would show the title twice.
  *
  * @param markdown - The raw markdown source.
- * @returns The title (H1 text, minus any `NN — ` prefix) and the remaining body.
+ * @returns The title (H1 text, minus any `NN · ` or `Phase N · ` prefix) and the remaining body.
  */
 export function splitTitle(markdown: string): { title: string; body: string } {
   const lines = markdown.split("\n");
@@ -137,8 +137,7 @@ export function splitTitle(markdown: string): { title: string; body: string } {
   const heading = lines[index]!.replace(/^#\s+/, "").trim();
   const body = [...lines.slice(0, index), ...lines.slice(index + 1)].join("\n").trim();
 
-  // "Phase 2 — LLMs & Model APIs" and "01 — Core mechanics" both split on the em dash.
-  const dash = heading.indexOf("—");
-  const title = dash === -1 ? heading : heading.slice(dash + 1).trim();
+  // "Phase 2 · LLMs & Model APIs" and "01 · Core mechanics" lose their number.
+  const title = heading.replace(/^(?:Phase\s+)?\d+\s*·\s*/i, "");
   return { title, body };
 }

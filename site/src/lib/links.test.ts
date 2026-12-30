@@ -85,13 +85,13 @@ describe("rewriteLinks", () => {
 
 describe("splitTitle", () => {
   it("strips the H1 and the numeric prefix", () => {
-    const { title, body } = splitTitle("# 01 — Core mechanics\n\nThe four containers.");
+    const { title, body } = splitTitle("# 01 · Core mechanics\n\nThe four containers.");
     expect(title).toBe("Core mechanics");
     expect(body).toBe("The four containers.");
   });
 
   it("handles the phase-doc heading shape", () => {
-    expect(splitTitle("# Phase 2 — LLMs & Model APIs\n\nBody").title).toBe("LLMs & Model APIs");
+    expect(splitTitle("# Phase 2 · LLMs & Model APIs\n\nBody").title).toBe("LLMs & Model APIs");
   });
 
   it("returns the whole document when there is no H1", () => {

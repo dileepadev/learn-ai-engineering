@@ -1,4 +1,4 @@
-"""Tests for topic 02 — Functions, properly."""
+"""Tests for topic 02, Functions, properly."""
 
 from __future__ import annotations
 

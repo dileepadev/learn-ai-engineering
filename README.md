@@ -1,6 +1,6 @@
 # Learn AI Engineering
 
-A self-paced, build-first roadmap for **modern AI engineering** — the discipline as it's actually practiced in industry today: LLM applications, agents, RAG, structured outputs, evals, and production deployment.
+A self-paced, build-first roadmap for **modern AI engineering**, the discipline as it's actually practiced in industry today: LLM applications, agents, RAG, structured outputs, evals, and production deployment.
 
 This is **not** a machine learning or data science curriculum. There is no calculus, no training-from-scratch, no Kaggle. The premise: modern AI engineering is a *software engineering* discipline that treats models as components you build products around.
 
@@ -19,7 +19,8 @@ The roadmap is also a learning app:
 - **Every part is trackable.** Every skill, project step, and resource is a checkbox; Part A topics you already know can be tested out.
 - **Real drills in your browser.** Phase 1's pytest suites run against your code via WebAssembly.
 - **Easy to navigate.** Course sidebar, "On this page" contents, Ctrl/⌘K search, and `←`/`→` between lessons.
-- **Progress you can see.** The **Progress** button shows every phase at a glance; a sprint planner turns what is left into hours a week.
+- **Progress you can see.** The **Progress** button shows every phase at a glance; a planner turns what is left into hours a week, up to a finish date you choose.
+- **Your own path.** Pick your cloud, Python or TypeScript, and one tool per category, and every phase shows your stack.
 
 No setup, no API keys, no account. Everything is generated from `phases/`, so the site and the docs cannot drift apart. Source in [site/](site/).
 
@@ -29,23 +30,23 @@ No setup, no API keys, no account. Everything is generated from `phases/`, so th
 2. **Raw APIs before frameworks.** Build the agent loop, the RAG pipeline, and structured-output parsing directly against raw APIs once. Then adopt frameworks knowing exactly what they abstract.
 3. **One primary tool per category.** Depth in one vector DB, one agent framework, one eval tool beats surface familiarity with five. "Also know about" lists exist so you can navigate job descriptions and migrations, not so you learn them all.
 4. **Evals are the core skill.** The difference between a demo and a product is a test suite that tells you when you made things worse. This gets its own phase and shows up early in small ways.
-5. **Exit by competence, not calendar.** Each phase ends with exit criteria. Move on when you can do the things — whether that took a week or a month.
+5. **Exit by competence, not calendar.** Each phase ends with exit criteria. Move on when you can do the things, whether that took a week or a month.
 6. **AI assistants as teachers, not just typists.** Let Claude Code and friends write the code, core learning targets included. The bar is comprehension, not authorship: walk through every generated piece until you can explain, modify, and debug it unaided. [AGENTS.md](AGENTS.md) encodes that rule.
 
 ## The map
 
 | Phase | Focus | You build |
 | ------- | ------- | ----------- |
-| [1 — Foundations](phases/01-foundations.md) | Python for AI engineering (from the ground up), tooling, async, FastAPI, streaming, SQL, Docker | A typed data-wrangling CLI, then a streaming SSE service — tested, containerized |
-| [2 — LLMs & Model APIs](phases/02-llms-and-model-apis.md) | How LLMs behave, provider APIs, open-weight models, cost/latency | A terminal chat client from scratch (hosted + local models) |
-| [3 — Prompting & Structured Outputs](phases/03-prompting-and-structured-outputs.md) | Prompt engineering, JSON schema outputs, tool calling by hand | A document-extraction pipeline with measured accuracy |
-| [4 — RAG](phases/04-rag.md) | Embeddings, chunking, pgvector, hybrid search, reranking | Docs-chat over a real corpus, with citations and retrieval evals |
-| [5 — Agents](phases/05-agents.md) | Agent loops, LangGraph, MCP, human-in-the-loop, multi-agent | An agent three ways: raw loop, LangGraph, and an MCP server |
-| [6 — Evals & Observability](phases/06-evals-and-observability.md) | Golden sets, LLM-as-judge, tracing, CI regression gates | A 50+ case eval suite and full tracing on your Phase 4–5 apps |
-| [7 — Production](phases/07-production.md) | Architecture, gateways, caching, vLLM, cloud AI platforms (Azure, AWS or GCP), deployment, cost control | Docs-chat deployed for real: gateway, queue, cloud leg, dashboards, alerts |
-| [8 — Capstone](phases/08-capstone.md) | Everything, end to end | A complete AI product: deployed, evaluated, observable, documented |
+| [1 · Foundations](phases/01-foundations.md) | Python for AI engineering (from the ground up), tooling, async, FastAPI, streaming, SQL, Docker | A typed data-wrangling CLI, then a streaming SSE service (tested, containerized) |
+| [2 · LLMs & Model APIs](phases/02-llms-and-model-apis.md) | How LLMs behave, provider APIs, open-weight models, cost/latency | A terminal chat client from scratch (hosted + local models) |
+| [3 · Prompting & Structured Outputs](phases/03-prompting-and-structured-outputs.md) | Prompt engineering, JSON schema outputs, tool calling by hand | A document-extraction pipeline with measured accuracy |
+| [4 · RAG](phases/04-rag.md) | Embeddings, chunking, pgvector, hybrid search, reranking | Docs-chat over a real corpus, with citations and retrieval evals |
+| [5 · Agents](phases/05-agents.md) | Agent loops, LangGraph, MCP, human-in-the-loop, multi-agent | An agent three ways: raw loop, LangGraph, and an MCP server |
+| [6 · Evals & Observability](phases/06-evals-and-observability.md) | Golden sets, LLM-as-judge, tracing, CI regression gates | A 50+ case eval suite and full tracing on your Phase 4–5 apps |
+| [7 · Production](phases/07-production.md) | Architecture, gateways, caching, vLLM, cloud AI platforms (Azure, AWS or GCP), deployment, cost control | Docs-chat deployed for real: gateway, queue, cloud leg, dashboards, alerts |
+| [8 · Capstone](phases/08-capstone.md) | Everything, end to end | A complete AI product: deployed, evaluated, observable, documented |
 
-Phases build on each other — projects from 4 and 5 get instrumented in 6 and deployed in 7. Work them in order. Phase 1 teaches the language itself, scoped to this field: skim what you already know, drill what you don't.
+Phases build on each other: projects from 4 and 5 get instrumented in 6 and deployed in 7. Going in order works best, but any order is fine: the site carries on from whatever you did last. Phase 1 teaches the language itself, scoped to this field: skim what you already know, drill what you don't.
 
 ## What the 2026 market asks for
 
@@ -83,9 +84,9 @@ Phase projects live under `projects/` as [uv workspace](https://docs.astral.sh/u
 
 ```text
 projects/
-  01-wrangle/        # Phase 1 — typed data-cleaning CLI
-  01-mockstream/     # Phase 1 — streaming SSE service
-  02-chat-client/    # Phase 2 — terminal chat client
+  01-wrangle/        # Phase 1: typed data-cleaning CLI
+  01-mockstream/     # Phase 1: streaming SSE service
+  02-chat-client/    # Phase 2: terminal chat client
   ...                # one directory per phase project
 ```
 

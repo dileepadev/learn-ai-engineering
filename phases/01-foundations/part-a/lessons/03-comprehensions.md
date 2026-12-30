@@ -1,9 +1,9 @@
-# 03 — Comprehensions & iteration
+# 03 · Comprehensions & iteration
 
 > **Drill:** `drills/d03_comprehensions.py` · **Test:** `uv run pytest phases/01-foundations/part-a/tests/test_03_comprehensions.py`
 
 Reshaping collections is most of what data-handling code does, and Python has dedicated syntax
-for it. This is a short topic — the ideas are small — but the payoff is that a lot of real code
+for it. This is a short topic. The ideas are small, but the payoff is that a lot of real code
 stops looking like noise.
 
 ## The comprehension
@@ -30,11 +30,11 @@ Dict and set comprehensions use the same shape:
 
 ```python
 {m["role"]: len(m["content"]) for m in messages}  # dict
-{m["role"] for m in messages}  # set — unique roles
+{m["role"] for m in messages}  # set: unique roles
 (len(m["content"]) for m in messages)  # generator! see topic 08
 ```
 
-That last one with round brackets is not a tuple comprehension — there is no such thing. It is
+That last one with round brackets is not a tuple comprehension; there is no such thing. It is
 a **generator expression**, which computes lazily. Topic 08 is entirely about why that matters.
 
 ### When not to use one
@@ -51,7 +51,7 @@ AGENTS.md is explicit about this: "prefer the clear implementation over the clev
 comprehension is clearer than a loop for simple map/filter work and worse for anything else.
 There is no prize for fitting it on one line.
 
-## `enumerate` — index and value together
+## `enumerate`: index and value together
 
 ```python
 for i, chunk in enumerate(chunks):
@@ -61,10 +61,10 @@ for i, chunk in enumerate(chunks, start=1):  # human-friendly numbering
     print(f"chunk {i}: {chunk}")
 ```
 
-The alternative — `for i in range(len(chunks))` then `chunks[i]` — works, and marks you as
+The alternative (`for i in range(len(chunks))` then `chunks[i]`) works, and marks you as
 someone who learned Python from a C tutorial. `enumerate` is the idiom.
 
-## `zip` — walk two sequences in lockstep
+## `zip`: walk two sequences in lockstep
 
 ```python
 for name, score in zip(names, scores):
@@ -94,7 +94,7 @@ letters, numbers = zip(*pairs)  # ('a', 'b'), (1, 2)
 
 ```python
 sorted(results, key=lambda r: r["score"])  # ascending
-sorted(results, key=lambda r: r["score"], reverse=True)  # descending — top-scoring first
+sorted(results, key=lambda r: r["score"], reverse=True)  # descending, top-scoring first
 sorted(words, key=len)  # any callable works
 sorted(results, key=lambda r: (-r["score"], r["title"]))  # score desc, then title asc
 ```
@@ -104,7 +104,7 @@ trick in the last line is the standard way to sort by multiple fields with diffe
 directions: negate the numeric one.
 
 `sorted()` returns a new list; `list.sort()` sorts in place and returns `None`. Same
-distinction as `{**a, **b}` versus `.update()` from topic 01, and the same failure mode —
+distinction as `{**a, **b}` versus `.update()` from topic 01, and the same failure mode:
 `results = results.sort()` assigns `None` and deletes your data.
 
 Reranking search results by score is *the* Phase 4 operation. You will write
@@ -112,11 +112,11 @@ Reranking search results by score is *the* Phase 4 operation. You will write
 
 ## Where this shows up later
 
-- **Phase 4** — zipping chunks to embeddings (use `strict=True`), sorting hits by score.
-- **Phase 6** — aggregating eval results into per-metric summaries.
-- **Everywhere** — reshaping API responses into the shape your code wants.
+- **Phase 4**: zipping chunks to embeddings (use `strict=True`), sorting hits by score.
+- **Phase 6**: aggregating eval results into per-metric summaries.
+- **Everywhere**: reshaping API responses into the shape your code wants.
 
 ## Do the drills
 
 `drills/d03_comprehensions.py`. Six functions. One of them has a test with mismatched input
-lengths — that is the `strict=True` lesson, delivered the hard way.
+lengths; that is the `strict=True` lesson, delivered the hard way.

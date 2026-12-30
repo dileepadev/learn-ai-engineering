@@ -14,7 +14,7 @@ export function PartATopicList() {
 
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold tracking-tight">Part A — the twelve topics</h2>
+      <h2 className="text-xl font-semibold tracking-tight">Part A: the twelve topics</h2>
       <p className="mt-1 text-sm text-muted">
         Read the lesson, then make the tests pass. Everything runs in this browser.
       </p>

@@ -6,19 +6,19 @@
       "code": "total = 10\nbatch_size = total / 5",
       "options": [
         {
-          "text": "`2.0` — a float",
+          "text": "`2.0`, a float",
           "correct": true,
           "explain": "`/` is true division and **always** returns a float, even when it divides evenly."
         },
         {
-          "text": "`2` — an int, since both operands are ints",
+          "text": "`2`, an int, since both operands are ints",
           "correct": false,
           "explain": "Python does not preserve int-ness here. Use `//` (floor division) when you need an int."
         },
         {
           "text": "`2` or `2.0` depending on the Python version",
           "correct": false,
-          "explain": "This has been consistent since Python 3.0 — `/` is always true division."
+          "explain": "This has been consistent since Python 3.0: `/` is always true division."
         }
       ],
       "takeaway": "Passing a float where a provider expects an integer `max_tokens` is a 400 error. Reach for `//`."
@@ -29,7 +29,7 @@
       "code": "text = \"  claude  \"\ntext.strip()\nprint(f\"[{text}]\")",
       "options": [
         {
-          "text": "`[  claude  ]` — unchanged",
+          "text": "`[  claude  ]`, unchanged",
           "correct": true,
           "explain": "Strings are immutable. `.strip()` returns a **new** string; on its own line it does nothing at all."
         },
@@ -39,7 +39,7 @@
           "explain": "That would require `.strip()` to mutate in place, which no string method does."
         },
         {
-          "text": "`[]` — the value is consumed",
+          "text": "`[]`, the value is consumed",
           "correct": false,
           "explain": "Nothing is consumed. The original string is untouched."
         }
@@ -54,7 +54,7 @@
         {
           "text": "`and` short-circuits, so `.strip()` never runs when `value` is None",
           "correct": true,
-          "explain": "Exactly. Once the left side is False, Python stops — `.strip()` is never reached."
+          "explain": "Exactly. Once the left side is False, Python stops; `.strip()` is never reached."
         },
         {
           "text": "It reads better, but either order works",
@@ -64,7 +64,7 @@
         {
           "text": "Python evaluates `is not None` faster",
           "correct": false,
-          "explain": "Speed is not the point — correctness is. The reversed order crashes."
+          "explain": "Speed is not the point; correctness is. The reversed order crashes."
         }
       ],
       "takeaway": "You will use this guard constantly for optional fields in API responses."
@@ -78,19 +78,19 @@
       "code": "items = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nn = 0\nprint(items[-n:])",
       "options": [
         {
-          "text": "`['a', 'b', 'c', 'd', 'e']` — the whole list",
+          "text": "`['a', 'b', 'c', 'd', 'e']`, the whole list",
           "correct": true,
           "explain": "`-0 == 0`, so `items[-0:]` is `items[0:]`. You asked for nothing and got everything."
         },
         {
-          "text": "`[]` — an empty list",
+          "text": "`[]`, an empty list",
           "correct": false,
           "explain": "That is what you meant, but not what Python does. There is no negative zero."
         },
         {
           "text": "`IndexError`",
           "correct": false,
-          "explain": "Slicing never raises for out-of-range bounds — it silently clamps, which is why this bug is quiet."
+          "explain": "Slicing never raises for out-of-range bounds; it silently clamps, which is why this bug is quiet."
         }
       ],
       "takeaway": "In a real chat client this sends the entire conversation at full token cost. Guard `n <= 0` explicitly."
@@ -105,17 +105,17 @@
           "explain": "`[]` raises `KeyError` right where the problem is. That is a feature, not a hazard."
         },
         {
-          "text": "Always — `.get()` is slower",
+          "text": "Always, `.get()` is slower",
           "correct": false,
           "explain": "Performance is not the distinction. Intent is."
         },
         {
-          "text": "Never — `.get()` is safer everywhere",
+          "text": "Never, `.get()` is safer everywhere",
           "correct": false,
           "explain": "This is the common beginner reflex and it is wrong: it converts loud failures into silent `None`s that surface three functions later with no useful traceback."
         }
       ],
-      "takeaway": "Use `.get()` when a missing key is genuinely expected — optional fields in an API response."
+      "takeaway": "Use `.get()` when a missing key is genuinely expected: optional fields in an API response."
     },
     {
       "kind": "predict",
@@ -125,7 +125,7 @@
         {
           "text": "`None`, and `defaults` has been mutated to `{'model': 'opus'}`",
           "correct": true,
-          "explain": "`.update()` mutates in place and returns `None`. The caller's dict changed too — dicts are passed by reference."
+          "explain": "`.update()` mutates in place and returns `None`. The caller's dict changed too: dicts are passed by reference."
         },
         {
           "text": "`{'model': 'opus'}`",
@@ -135,7 +135,7 @@
         {
           "text": "`{'model': 'haiku'}`",
           "correct": false,
-          "explain": "Later keys win in a merge, so `opus` would take precedence — but `.update()` returns `None` regardless."
+          "explain": "Later keys win in a merge, so `opus` would take precedence, but `.update()` returns `None` regardless."
         }
       ],
       "takeaway": "Use `{**defaults, **overrides}` or `defaults | overrides` to build a **new** dict without touching either input."
@@ -149,17 +149,17 @@
       "code": "def add_tag(tag: str, tags: list[str] = []) -> list[str]:\n    tags.append(tag)\n    return tags\n\nadd_tag(\"a\")   # ['a']\nadd_tag(\"b\")   # ?",
       "options": [
         {
-          "text": "`['a', 'b']` — the list survived between calls",
+          "text": "`['a', 'b']`, the list survived between calls",
           "correct": true,
           "explain": "Default values are evaluated **once**, when the `def` statement runs. There is one list object, shared by every call."
         },
         {
-          "text": "`['b']` — a fresh list each call",
+          "text": "`['b']`, a fresh list each call",
           "correct": false,
           "explain": "That is the intuition, and it is wrong. Defaults are not re-evaluated per call."
         },
         {
-          "text": "`TypeError` — mutable defaults are not allowed",
+          "text": "`TypeError`: mutable defaults are not allowed",
           "correct": false,
           "explain": "Python allows it silently. Only ruff's bugbear rules (`B006`) will complain."
         }
@@ -179,7 +179,7 @@
         {
           "text": "Collects extra positional arguments into a tuple",
           "correct": false,
-          "explain": "That is `*args` — a star with a **name**. A bare `*` only marks the boundary."
+          "explain": "That is `*args`, a star with a **name**. A bare `*` only marks the boundary."
         },
         {
           "text": "Marks the remaining parameters as optional",
@@ -207,7 +207,7 @@
         {
           "text": "It makes `count` survive after `make_counter` returns",
           "correct": false,
-          "explain": "The closure does that on its own — `nonlocal` is purely about assignment scope."
+          "explain": "The closure does that on its own; `nonlocal` is purely about assignment scope."
         }
       ],
       "takeaway": "Reading needs no declaration; assigning does."
@@ -221,7 +221,7 @@
       "code": "for name, score in zip(names, scores):\n    ...",
       "options": [
         {
-          "text": "9 — `zip` stops at the shortest input, silently",
+          "text": "9: `zip` stops at the shortest input, silently",
           "correct": true,
           "explain": "No warning, no error. The tenth name is simply dropped."
         },
@@ -231,7 +231,7 @@
           "explain": "That is `itertools.zip_longest`. Plain `zip` truncates."
         },
         {
-          "text": "`ValueError` — lengths must match",
+          "text": "`ValueError`: lengths must match",
           "correct": false,
           "explain": "Only with `strict=True`, which is exactly why you should pass it."
         }
@@ -244,7 +244,7 @@
       "code": "results = results.sort()",
       "options": [
         {
-          "text": "`None` — and your data is gone",
+          "text": "`None`, and your data is gone",
           "correct": true,
           "explain": "`list.sort()` sorts in place and returns `None`. Assigning its result overwrites the list."
         },
@@ -256,7 +256,7 @@
         {
           "text": "The original unsorted list",
           "correct": false,
-          "explain": "The list *is* sorted in place — but the name now points at `None`."
+          "explain": "The list *is* sorted in place, but the name now points at `None`."
         }
       ],
       "takeaway": "Same distinction as `{**a, **b}` versus `.update()`, and the same failure mode."
@@ -305,7 +305,7 @@
         {
           "text": "It only works in Python 2",
           "correct": false,
-          "explain": "It is valid Python 3 syntax — which is the problem. Only ruff will flag it."
+          "explain": "It is valid Python 3 syntax, which is the problem. Only ruff will flag it."
         }
       ],
       "takeaway": "Catch the exception you know how to handle. If you cannot do anything useful about it, let it propagate."
@@ -318,7 +318,7 @@
         {
           "text": "It attaches the original exception, so the traceback shows both your message and the precise cause",
           "correct": true,
-          "explain": "You get \"The above exception was the direct cause of the following exception\" — the domain-level message *and* the low-level detail."
+          "explain": "You get \"The above exception was the direct cause of the following exception\": the domain-level message *and* the low-level detail."
         },
         {
           "text": "It suppresses the original exception",
@@ -331,7 +331,7 @@
           "explain": "Yours is raised; the original is attached as its cause."
         }
       ],
-      "takeaway": "Without `from exc`, Python prints \"During handling of the above exception, another exception occurred\" — its way of saying it suspects your handler is broken."
+      "takeaway": "Without `from exc`, Python prints \"During handling of the above exception, another exception occurred\", its way of saying it suspects your handler is broken."
     },
     {
       "kind": "predict",
@@ -339,12 +339,12 @@
       "code": "try:\n    return call_api(prompt)\nfinally:\n    close_connection()",
       "options": [
         {
-          "text": "Yes — `finally` runs even when you `return` from the `try`",
+          "text": "Yes, `finally` runs even when you `return` from the `try`",
           "correct": true,
           "explain": "`finally` always runs: on success, on exception, and on return. That is the entire point."
         },
         {
-          "text": "No — `return` exits the function immediately",
+          "text": "No, `return` exits the function immediately",
           "correct": false,
           "explain": "The return value is computed, then `finally` runs, then the function actually returns."
         },
@@ -376,7 +376,7 @@
         {
           "text": "`loads` is safe and `load` is not",
           "correct": false,
-          "explain": "Both are equally safe — `json` never executes anything, unlike `pickle`."
+          "explain": "Both are equally safe; `json` never executes anything, unlike `pickle`."
         }
       ],
       "takeaway": "It trips everyone up exactly once. The **s** is for string."
@@ -396,7 +396,7 @@
           "explain": "JSON cannot express one, so the type information is lost in transit."
         },
         {
-          "text": "`TypeError` — tuples cannot be serialised",
+          "text": "`TypeError`: tuples cannot be serialised",
           "correct": false,
           "explain": "Tuples serialise fine. It is `set` and `datetime` that raise `TypeError`."
         }
@@ -410,7 +410,7 @@
         {
           "text": "Without it Python uses a platform default that differs between your laptop and your container",
           "correct": true,
-          "explain": "The failure then appears only when a document contains an em-dash — in production, not locally."
+          "explain": "The failure then appears only when a document contains an em-dash, in production, not locally."
         },
         {
           "text": "It makes file I/O faster",
@@ -435,12 +435,12 @@
         {
           "text": "Import the module `wrangle.cli`, then call its `main` attribute",
           "correct": true,
-          "explain": "`module.path:function_name` — that is the entire mechanism behind console scripts."
+          "explain": "`module.path:function_name`; that is the entire mechanism behind console scripts."
         },
         {
           "text": "Run the file `wrangle/cli.py` as a script",
           "correct": false,
-          "explain": "It is imported as a module, not executed as a file — which is why the `__main__` guard matters."
+          "explain": "It is imported as a module, not executed as a file, which is why the `__main__` guard matters."
         },
         {
           "text": "Look up a class named `main` in a plugin registry",
@@ -467,7 +467,7 @@
         {
           "text": "`__name__` is undefined",
           "correct": false,
-          "explain": "`__name__` is always set — to `\"__main__\"` when run directly, and to the module's own name when imported."
+          "explain": "`__name__` is always set: to `\"__main__\"` when run directly, and to the module's own name when imported."
         }
       ]
     },
@@ -476,7 +476,7 @@
       "prompt": "Why does this repo require a `src/` layout instead of a flat one?",
       "options": [
         {
-          "text": "`src/` is not on `sys.path`, so imports resolve to the **installed** package — you always test what you ship",
+          "text": "`src/` is not on `sys.path`, so imports resolve to the **installed** package; you always test what you ship",
           "correct": true,
           "explain": "A flat layout lets tests pass against the source tree while the built wheel is missing a subpackage you forgot to declare."
         },
@@ -501,14 +501,14 @@
       "prompt": "Why must a dataclass list field be written `field(default_factory=list[str])` rather than `= []`?",
       "options": [
         {
-          "text": "A bare `= []` would share one list across every instance — the mutable-default trap again",
+          "text": "A bare `= []` would share one list across every instance: the mutable-default trap again",
           "correct": true,
           "explain": "Dataclasses detect this specific case and refuse at class-definition time, which is unusually kind of them."
         },
         {
           "text": "Dataclasses cannot have list fields at all",
           "correct": false,
-          "explain": "They can — they just need a factory to build a fresh one per instance."
+          "explain": "They can; they just need a factory to build a fresh one per instance."
         },
         {
           "text": "It is purely a style preference",
@@ -516,7 +516,7 @@
           "explain": "It is the same shared-mutable bug from topic 02, in a new costume."
         }
       ],
-      "takeaway": "Write the factory as `list[str]`, not bare `list` — the bare form leaves pyright inferring `list[Unknown]` and fails strict mode."
+      "takeaway": "Write the factory as `list[str]`, not bare `list`; the bare form leaves pyright inferring `list[Unknown]` and fails strict mode."
     },
     {
       "kind": "predict",
@@ -526,10 +526,10 @@
         {
           "text": "It constructs fine and fails much later, somewhere else",
           "correct": true,
-          "explain": "A dataclass's type hints are **documentation only** — nothing is validated at runtime."
+          "explain": "A dataclass's type hints are **documentation only**: nothing is validated at runtime."
         },
         {
-          "text": "`ValidationError` — the types do not match",
+          "text": "`ValidationError`: the types do not match",
           "correct": false,
           "explain": "That is Pydantic. A dataclass performs no runtime checking."
         },
@@ -546,7 +546,7 @@
       "prompt": "`WordTokenizer` inherits from nothing, yet pyright accepts it where a `Tokenizer` Protocol is required. Why?",
       "options": [
         {
-          "text": "`Protocol` is structural — anything with a matching shape qualifies",
+          "text": "`Protocol` is structural: anything with a matching shape qualifies",
           "correct": true,
           "explain": "You describe the shape; implementers just have to *have* it. No import of your base class needed."
         },
@@ -558,10 +558,10 @@
         {
           "text": "It only works because both are in the same file",
           "correct": false,
-          "explain": "Location is irrelevant — that is the whole point."
+          "explain": "Location is irrelevant; that is the whole point."
         }
       ],
-      "takeaway": "You do not own the Anthropic client, the OpenAI client, or your test double — but they can all share a shape. That is the testing strategy for Phases 2 onward."
+      "takeaway": "You do not own the Anthropic client, the OpenAI client, or your test double, but they can all share a shape. That is the testing strategy for Phases 2 onward."
     }
   ],
 
@@ -572,14 +572,14 @@
       "code": "gen = (x * 2 for x in [1, 2, 3])\nlist(gen)   # [2, 4, 6]\nlist(gen)   # ?",
       "options": [
         {
-          "text": "`[]` — and no error to tell you why",
+          "text": "`[]`, and no error to tell you why",
           "correct": true,
           "explain": "A generator is exhausted after one pass. The failure is silent, not loud."
         },
         {
           "text": "`[2, 4, 6]` again",
           "correct": false,
-          "explain": "That would require restarting, which a generator cannot do — its frame is gone."
+          "explain": "That would require restarting, which a generator cannot do: its frame is gone."
         },
         {
           "text": "`StopIteration`",
@@ -595,7 +595,7 @@
       "code": "gen = stream_words(\"hello world\")",
       "options": [
         {
-          "text": "None of it — calling a generator function just returns a generator object",
+          "text": "None of it: calling a generator function just returns a generator object",
           "correct": true,
           "explain": "Code runs only when you iterate. That is what makes the laziness possible."
         },
@@ -607,7 +607,7 @@
         {
           "text": "Up to the first `yield`",
           "correct": false,
-          "explain": "A reasonable guess, but no — it does not advance until the first `next()`."
+          "explain": "A reasonable guess, but no: it does not advance until the first `next()`."
         }
       ],
       "takeaway": "This is why a `try` around the *call* catches nothing: exceptions surface where you iterate, not where you call."
@@ -617,14 +617,14 @@
       "prompt": "Which annotation belongs on a generator's return type?",
       "options": [
         {
-          "text": "`Iterator[str]` — with `Iterable[str]` for parameters",
+          "text": "`Iterator[str]`, with `Iterable[str]` for parameters",
           "correct": true,
           "explain": "Be specific in what you return, generous in what you accept. `Iterable` takes lists and generators alike."
         },
         {
           "text": "`Generator[str, None, None]` everywhere",
           "correct": false,
-          "explain": "The full form is noise for an ordinary generator — though it *is* required under `@contextmanager` (topic 09)."
+          "explain": "The full form is noise for an ordinary generator, though it *is* required under `@contextmanager` (topic 09)."
         },
         {
           "text": "`list[str]`, since that is what callers usually want",
@@ -648,7 +648,7 @@
         {
           "text": "The decorator silently stops being applied",
           "correct": false,
-          "explain": "It still wraps correctly — only the metadata is lost."
+          "explain": "It still wraps correctly; only the metadata is lost."
         },
         {
           "text": "Arguments are no longer forwarded",
@@ -664,14 +664,14 @@
       "code": "@contextmanager\ndef timer(label: str) -> Generator[None, None, None]:\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f\"{label}: {time.perf_counter() - start:.2f}s\")",
       "options": [
         {
-          "text": "If the `with` body raises, the exception is thrown **into** the generator at the `yield` — without `finally`, teardown never runs",
+          "text": "If the `with` body raises, the exception is thrown **into** the generator at the `yield`; without `finally`, teardown never runs",
           "correct": true,
           "explain": "Which defeats the entire purpose of the construct. This is the one mistake worth remembering from this topic."
         },
         {
           "text": "It stops the exception escaping the `with` block",
           "correct": false,
-          "explain": "`finally` does not swallow anything — the exception still propagates, but cleanup happens first."
+          "explain": "`finally` does not swallow anything: the exception still propagates, but cleanup happens first."
         },
         {
           "text": "It is stylistic; `@contextmanager` guarantees cleanup either way",
@@ -685,14 +685,14 @@
       "prompt": "Why does `@app.get(\"/health\")` have parentheses when `@dataclass` does not?",
       "options": [
         {
-          "text": "It is a decorator **factory** — `app.get(\"/health\")` runs first and returns the actual decorator",
+          "text": "It is a decorator **factory**: `app.get(\"/health\")` runs first and returns the actual decorator",
           "correct": true,
           "explain": "That is the only reason some decorators take arguments and others do not."
         },
         {
           "text": "FastAPI decorators are a special language feature",
           "correct": false,
-          "explain": "Nothing special — plain functions returning functions."
+          "explain": "Nothing special, plain functions returning functions."
         },
         {
           "text": "The parentheses are optional there",
@@ -710,7 +710,7 @@
       "code": "def count(text: str) -> int:\n    return \"not an int\"\n\nprint(count(\"hi\"))",
       "options": [
         {
-          "text": "It prints `not an int` — annotations are never enforced at runtime",
+          "text": "It prints `not an int`: annotations are never enforced at runtime",
           "correct": true,
           "explain": "Annotations are metadata. pyright flags this; Python does not care."
         },
@@ -734,7 +734,7 @@
         {
           "text": "`str` accepts `\"usr\"`, `\"User\"`, and `\"banana\"`; the `Literal` accepts exactly three strings",
           "correct": true,
-          "explain": "And your editor autocompletes them. A wrong role is a 400 from the provider — after the round trip, after you paid for the tokens."
+          "explain": "And your editor autocompletes them. A wrong role is a 400 from the provider, after the round trip, after you paid for the tokens."
         },
         {
           "text": "`Literal` validates the value at runtime",
@@ -747,7 +747,7 @@
           "explain": "There is no runtime difference at all."
         }
       ],
-      "takeaway": "`Literal` also drives exhaustiveness checking via `assert_never` — add a fourth role and every function that stopped being exhaustive becomes a type error."
+      "takeaway": "`Literal` also drives exhaustiveness checking via `assert_never`: add a fourth role and every function that stopped being exhaustive becomes a type error."
     },
     {
       "kind": "mcq",
@@ -766,7 +766,7 @@
         {
           "text": "`Any` is deprecated",
           "correct": false,
-          "explain": "It is not deprecated — just banned by AGENTS.md as a way to silence pyright."
+          "explain": "It is not deprecated, just banned by AGENTS.md as a way to silence pyright."
         }
       ],
       "takeaway": "That is why `json.loads` results are typed `object` in the topic 04 and 05 solutions."
@@ -780,12 +780,12 @@
       "code": "SELECT title FROM documents WHERE published_on = NULL;",
       "options": [
         {
-          "text": "Zero rows — and no error",
+          "text": "Zero rows, and no error",
           "correct": true,
           "explain": "Comparing with NULL yields *unknown*, and `WHERE` keeps only rows where the predicate is true. That silence is the whole lesson."
         },
         {
-          "text": "Two rows — the ones with no date",
+          "text": "Two rows, the ones with no date",
           "correct": false,
           "explain": "That needs `IS NULL`. `= NULL` never matches anything, including NULL."
         },
@@ -802,19 +802,19 @@
       "prompt": "You want every document listed, including those with no comments. Which join?",
       "options": [
         {
-          "text": "`LEFT JOIN` — keeps every row from the left table, filling NULLs where there is no match",
+          "text": "`LEFT JOIN`: keeps every row from the left table, filling NULLs where there is no match",
           "correct": true,
           "explain": "An inner `JOIN` would silently drop documents that have no comments."
         },
         {
-          "text": "`JOIN` — the default keeps everything",
+          "text": "`JOIN`: the default keeps everything",
           "correct": false,
           "explain": "A plain `JOIN` is an *inner* join: rows without a match disappear."
         },
         {
           "text": "`RIGHT JOIN`",
           "correct": false,
-          "explain": "That preserves the right table instead — the reverse of what you want here."
+          "explain": "That preserves the right table instead, the reverse of what you want here."
         }
       ],
       "takeaway": "`LEFT JOIN ... WHERE right.id IS NULL` is also the idiom for finding rows that have *no* match at all."
@@ -826,7 +826,7 @@
         {
           "text": "`WHERE` filters rows before grouping; `HAVING` filters groups after aggregation",
           "correct": true,
-          "explain": "So `HAVING COUNT(*) > 2` works, while `WHERE COUNT(*) > 2` is an error — the count does not exist yet."
+          "explain": "So `HAVING COUNT(*) > 2` works, while `WHERE COUNT(*) > 2` is an error: the count does not exist yet."
         },
         {
           "text": "They are interchangeable",
@@ -839,7 +839,7 @@
           "explain": "Both are current and do different jobs."
         }
       ],
-      "takeaway": "Filter with `WHERE` whenever you can — it runs first, so there is less to aggregate."
+      "takeaway": "Filter with `WHERE` whenever you can: it runs first, so there is less to aggregate."
     }
   ]
 }

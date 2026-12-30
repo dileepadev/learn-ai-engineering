@@ -1,4 +1,4 @@
-"""Topic 07 — Just enough OOP: reference solutions."""
+"""Topic 07, Just enough OOP: reference solutions."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Topic 03 — Comprehensions & iteration.
+"""Topic 03, Comprehensions & iteration.
 
 Read `lessons/03-comprehensions.md` first.
 
@@ -13,7 +13,7 @@ Message = dict[str, str]
 def user_content_lengths(messages: list[Message]) -> list[int]:
     """Character length of every user message, in order.
 
-    Map plus filter — the comprehension's home ground. Messages from other
+    Map plus filter, the comprehension's home ground. Messages from other
     roles are skipped entirely, not zeroed.
 
     Args:
@@ -30,7 +30,7 @@ def index_by_id(records: list[dict[str, str]]) -> dict[str, dict[str, str]]:
 
     A dict comprehension. This turns an O(n) scan into an O(1) lookup, which is
     why you will do it constantly once corpora get large. On duplicate IDs the
-    last record wins — that is what dict construction does, and the test
+    last record wins; that is what dict construction does, and the test
     confirms you have not worked around it.
 
     Args:
@@ -64,7 +64,7 @@ def pair_chunks_with_embeddings(
 
     This is the Phase 4 operation the lesson warns about. The two lists MUST be
     the same length; if they are not, a silent truncation attaches every later
-    embedding to the wrong text. Make the mismatch raise ValueError instead —
+    embedding to the wrong text. Make the mismatch raise ValueError instead,
     `zip` has an argument for exactly this.
 
     Args:
@@ -83,7 +83,7 @@ def pair_chunks_with_embeddings(
 def top_k_by_score(hits: list[tuple[str, float]], k: int) -> list[tuple[str, float]]:
     """Return the `k` highest-scoring hits, best first.
 
-    Each hit is a `(title, score)` pair — a tuple used as a fixed-shape record,
+    Each hit is a `(title, score)` pair, a tuple used as a fixed-shape record,
     exactly as topic 01 described. Sort by score descending; break ties by
     title ascending (A before Z). One `sorted` call, two directions: that is
     the tuple-key trick from the lesson.
@@ -103,7 +103,7 @@ def top_k_by_score(hits: list[tuple[str, float]], k: int) -> list[tuple[str, flo
 def unique_roles(messages: list[Message]) -> set[str]:
     """The distinct roles present in a conversation.
 
-    A set comprehension — one line.
+    A set comprehension, one line.
 
     Args:
         messages: Chat messages with a "role" key.

@@ -1,11 +1,11 @@
-# Phase 1, Part A — Python for AI engineering
+# Phase 1, Part A: Python for AI engineering
 
 Twelve topics, each with a lesson to read and drills to pass. This covers Part A of
-[phases/01-foundations.md](../../01-foundations.md) — the Python subset this field actually
+[phases/01-foundations.md](../../01-foundations.md): the Python subset this field actually
 uses, and nothing else.
 
-**New to Python? Start at topic 00.** It covers the language itself — variables, numbers,
-strings, `if`/`elif`/`else`, `for`, `while` — before topic 01 starts assuming it. If Python is
+**New to Python? Start at topic 00.** It covers the language itself (variables, numbers,
+strings, `if`/`elif`/`else`, `for`, `while`) before topic 01 starts assuming it. If Python is
 a refresher rather than a first encounter, read topic 00's **gotcha** callouts and move on.
 
 ## How it works
@@ -23,7 +23,7 @@ The loop: read the lesson, open the drill, replace each `raise NotImplementedErr
 real implementation, run the tests until they are green.
 
 ```bash
-# your progress bar — red until you do the work
+# your progress bar, red until you do the work
 uv run pytest phases/01-foundations/part-a
 
 # one topic at a time (recommended)
@@ -39,9 +39,9 @@ Two things worth knowing:
   only collects `projects/`, so a half-finished Part A never makes the workspace look broken.
   You opt in by naming the path.
 - **The answer key is executable.** `DRILLS_IMPL=solutions uv run pytest
-  phases/01-foundations/part-a` runs the same tests against `solutions/` — that is how the
-  answers were verified rather than merely asserted. `conftest.py` is mostly comment — about
-  fifteen lines of actual code — and worth reading once you reach topic 06.
+  phases/01-foundations/part-a` runs the same tests against `solutions/`; that is how the
+  answers were verified rather than merely asserted. `conftest.py` is mostly comment (about
+  fifteen lines of actual code) and worth reading once you reach topic 06.
 
 ## The topics
 
@@ -62,7 +62,7 @@ Work them in order; later ones lean on earlier ones.
 | 10 | Type hints | [lesson](lessons/10-type-hints.md) | 8 |
 | 11 | A little SQL | [lesson](lessons/11-a-little-sql.md) | 12 |
 
-Topic 11 works differently — see below.
+Topic 11 works differently: see below.
 
 ## Topic 11 is not graded by pytest
 
@@ -82,25 +82,25 @@ re-seeds.
 
 ## Progress
 
-- [ ] 00 — Python basics
-- [ ] 01 — Core mechanics
-- [ ] 02 — Functions, properly
-- [ ] 03 — Comprehensions & iteration
-- [ ] 04 — Errors
-- [ ] 05 — Files & data
-- [ ] 06 — Modules & structure
-- [ ] 07 — Just enough OOP
-- [ ] 08 — Generators & iterators
-- [ ] 09 — Decorators & context managers
-- [ ] 10 — Type hints
-- [ ] 11 — A little SQL
+- [ ] 00 · Python basics
+- [ ] 01 · Core mechanics
+- [ ] 02 · Functions, properly
+- [ ] 03 · Comprehensions & iteration
+- [ ] 04 · Errors
+- [ ] 05 · Files & data
+- [ ] 06 · Modules & structure
+- [ ] 07 · Just enough OOP
+- [ ] 08 · Generators & iterators
+- [ ] 09 · Decorators & context managers
+- [ ] 10 · Type hints
+- [ ] 11 · A little SQL
 
 When all twelve are ticked, you have Part A. Part B (uv, Pydantic, asyncio, FastAPI, SSE,
-Docker) and the `wrangle` and `mockstream` projects come next — see
+Docker) and the `wrangle` and `mockstream` projects come next; see
 [phases/01-foundations.md](../../01-foundations.md).
 
 ## A note on the answer key
 
-Peeking early is a learning bug, not a moral failing — but it does mean coming back. The
+Peeking early is a learning bug, not a moral failing, but it does mean coming back. The
 solutions are commented with *why* each choice was made rather than what the code does, so
 they are worth reading properly even after you have passed a topic.

@@ -1,4 +1,4 @@
-"""Topic 04 — Errors.
+"""Topic 04, Errors.
 
 Read `lessons/04-errors.md` first.
 
@@ -50,8 +50,8 @@ def extract_json_object(raw: str) -> dict[str, object]:
     the original cause stays attached to the traceback. Include the first 100
     characters of `raw` in your message, formatted with `!r`.
 
-    A response that parses as valid JSON but is a list or a string — not an
-    object — is also an ExtractionError. Models do that more than you would like.
+    A response that parses as valid JSON but is a list or a string (not an
+    object) is also an ExtractionError. Models do that more than you would like.
 
     Args:
         raw: The model's raw text output.
@@ -72,7 +72,7 @@ def get_required_field(payload: dict[str, object], field: str) -> object:
     (above this function) inheriting from `Exception`, and raise it here. The
     test imports it by name, so spelling matters.
 
-    Chain from the underlying `KeyError` using `from exc` — the test inspects
+    Chain from the underlying `KeyError` using `from exc`; the test inspects
     `__cause__` to confirm you did.
 
     Args:
@@ -113,7 +113,7 @@ def call_with_cleanup(operation: Callable[[], str], cleanup: Callable[[], None])
     """Run `operation`, always running `cleanup` afterwards.
 
     Exercises `finally`. `cleanup` must run whether `operation` returns normally
-    or raises — and when it raises, the exception must still propagate to the
+    or raises, and when it raises, the exception must still propagate to the
     caller rather than being swallowed.
 
     Args:
@@ -129,7 +129,7 @@ def call_with_cleanup(operation: Callable[[], str], cleanup: Callable[[], None])
 def first_successful(operations: list[Callable[[], str]]) -> str:
     """Try each operation in order, returning the first result that succeeds.
 
-    Catch only `ValueError` — any other exception type means something you did
+    Catch only `ValueError`; any other exception type means something you did
     not anticipate went wrong, and swallowing it would hide a real bug. Let
     those propagate.
 

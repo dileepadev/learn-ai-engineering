@@ -1,4 +1,4 @@
-"""Topic 09 — Decorators & context managers: reference solutions."""
+"""Topic 09, Decorators & context managers: reference solutions."""
 
 from __future__ import annotations
 

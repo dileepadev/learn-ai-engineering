@@ -1,4 +1,4 @@
-"""Topic 00 — Python basics.
+"""Topic 00, Python basics.
 
 Read `lessons/00-python-basics.md` first. These are deliberately small: the
 point is fluency with variables, numbers, strings, conditionals, and loops, not
@@ -24,7 +24,7 @@ def estimate_tokens(text: str) -> int:
         text: The text to estimate.
 
     Returns:
-        len(text) // 4 — so "" is 0 and "abc" is 0.
+        len(text) // 4, so "" is 0 and "abc" is 0.
     """
     raise NotImplementedError("Exercise 0.1")
 
@@ -70,7 +70,7 @@ def truncate(text: str, max_chars: int) -> str:
     If `text` already fits, return it unchanged. Otherwise return the first
     `max_chars` characters with "..." appended.
 
-    Note that the result is then longer than `max_chars` — that is intended
+    Note that the result is then longer than `max_chars`; that is intended
     here, and worth noticing: "truncate to N" is ambiguous in real APIs, and
     guessing wrong is a classic off-by-three.
 
@@ -93,7 +93,7 @@ def retry_delays(max_delay: int) -> list[int]:
     For max_delay=60 that is [1, 2, 4, 8, 16, 32]. For max_delay=1 it is [].
 
     You will write this exact schedule against a rate-limited provider in
-    Phase 2. Make sure something in the loop changes the delay — a `while` that
+    Phase 2. Make sure something in the loop changes the delay: a `while` that
     never updates its condition runs forever.
 
     Args:
@@ -143,7 +143,7 @@ def normalize_model_name(raw: str) -> str:
 
         "  Claude Sonnet 5  "  ->  "claude-sonnet-5"
 
-    Remember that string methods return a NEW string — calling `.strip()`
+    Remember that string methods return a NEW string: calling `.strip()`
     without assigning the result does nothing.
 
     Args:

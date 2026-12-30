@@ -208,7 +208,7 @@ export function Dashboard({ phases, choices }: DashboardProps) {
           </a>
         </div>
         <p className="mt-1 text-sm text-muted">
-          Twelve topics. Read, then make the tests pass — in the browser.
+          Twelve topics. Read, then make the tests pass in the browser.
         </p>
 
         <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">

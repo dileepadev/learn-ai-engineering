@@ -1,4 +1,4 @@
--- Topic 11 — SQL drills: reference solutions.
+-- Topic 11, SQL drills: reference solutions.
 --
 -- As everywhere else in Part A: try first. Comments explain why, not what.
 

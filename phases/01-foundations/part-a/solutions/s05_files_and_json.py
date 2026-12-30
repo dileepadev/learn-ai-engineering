@@ -1,4 +1,4 @@
-"""Topic 05 — Files & data: reference solutions."""
+"""Topic 05, Files & data: reference solutions."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def write_json_object(path: Path, data: dict[str, object]) -> None:
 
 
 def load_jsonl(path: Path) -> list[dict[str, object]]:
-    """Read a JSONL file — one JSON object per line."""
+    """Read a JSONL file, one JSON object per line."""
     records: list[dict[str, object]] = []
 
     # enumerate(start=1) because humans and text editors count lines from 1.

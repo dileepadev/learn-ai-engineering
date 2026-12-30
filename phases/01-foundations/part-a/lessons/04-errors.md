@@ -1,4 +1,4 @@
-# 04 — Errors
+# 04 · Errors
 
 > **Drill:** `drills/d04_errors.py` · **Test:** `uv run pytest phases/01-foundations/part-a/tests/test_04_errors.py`
 
@@ -21,12 +21,12 @@ except ValueError as exc:
 else:
     return response.text  # runs only if NO exception fired
 finally:
-    close_connection()  # runs no matter what — success, exception, or return
+    close_connection()  # runs no matter what: success, exception, or return
 ```
 
 - `except` clauses are checked **top to bottom**, first match wins. Put specific before general.
 - `else` runs when the `try` block completed cleanly. Its value is that it keeps the try block
-  small — only the line that can actually fail goes inside.
+  small: only the line that can actually fail goes inside.
 - `finally` **always** runs. Even if you `return` from the `try`. Even if an exception is
   propagating. It is for cleanup you cannot afford to skip.
 
@@ -35,7 +35,7 @@ finally:
 ```python
 try:
     result = call_api(prompt)
-except:  # WRONG — catches KeyboardInterrupt and SystemExit too
+except:  # WRONG: catches KeyboardInterrupt and SystemExit too
     result = None
 
 except Exception:  # still too broad, but at least interruptible
@@ -55,7 +55,7 @@ except TimeoutError:
 ```
 
 If you cannot do anything useful about an exception, do not catch it. Letting it propagate to
-someone who can — or to the top, with a full traceback — is strictly better than swallowing it.
+someone who can (or to the top, with a full traceback) is strictly better than swallowing it.
 
 ## Raising your own
 
@@ -68,7 +68,7 @@ raise ExtractionError(f"expected JSON object, got {value!r}")
 ```
 
 Two things earn their keep here. `!r` in the f-string calls `repr()`, which shows quotes and
-escapes — `got ''` versus `got ` is the difference between a diagnosable bug report and a
+escapes: `got ''` versus `got ` is the difference between a diagnosable bug report and a
 mystery. And a **custom exception class** lets callers catch *your* failure specifically
 without also catching every unrelated `ValueError` in the call stack.
 
@@ -98,12 +98,12 @@ ExtractionError: model returned invalid JSON: 'Sure! Here is the JSON:\n{...'
 
 You get both layers: your domain-level message ("the model gave us junk") *and* the precise
 low-level cause. Without `from exc`, Python prints "During handling of the above exception,
-another exception occurred" — which is Python's way of saying it suspects your error handler
+another exception occurred", which is Python's way of saying it suspects your error handler
 itself is broken. Use `from exc` whenever you re-raise as a different type. Use `from None`
 deliberately when the original really is noise you want hidden.
 
-This exact pattern — catch `JSONDecodeError`, re-raise as a domain error with the offending
-text attached — is what you will write in Phase 3 when a model wraps its JSON in prose.
+This exact pattern (catch `JSONDecodeError`, re-raise as a domain error with the offending
+text attached) is what you will write in Phase 3 when a model wraps its JSON in prose.
 
 ## Which exception to raise
 
@@ -118,9 +118,9 @@ Do not raise bare `Exception`. It gives the caller nothing to catch selectively.
 
 ## Where this shows up later
 
-- **Phase 2** — retry-on-429 with backoff; distinguishing retryable from fatal errors.
-- **Phase 3** — parse failures re-raised with the model's raw output attached.
-- **Phase 5** — an agent tool that raises must return the error *to the model* as a tool
+- **Phase 2**: retry-on-429 with backoff; distinguishing retryable from fatal errors.
+- **Phase 3**: parse failures re-raised with the model's raw output attached.
+- **Phase 5**: an agent tool that raises must return the error *to the model* as a tool
   result, not crash the loop. You cannot do that without narrow, typed exceptions.
 
 ## Do the drills

@@ -1,4 +1,4 @@
-"""Topic 03 — Comprehensions & iteration: reference solutions."""
+"""Topic 03, Comprehensions & iteration: reference solutions."""
 
 from __future__ import annotations
 
