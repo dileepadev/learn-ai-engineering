@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { activeHeading } from "../lib/toc.ts";
 
 export interface TocItem {
   depth: number;
@@ -6,30 +7,69 @@ export interface TocItem {
   text: string;
 }
 
-/**
- * How far below the top of the viewport a heading must pass to count as "being read".
- * The sticky header is 4rem (64px); the extra margin means a heading becomes active once
- * its first line has settled under the header, not the instant it touches it.
- */
-const READING_LINE_PX = 112;
-
-/** The heading the reader is in: the last one whose top has passed the reading line. */
-function findActive(items: readonly TocItem[]): string | undefined {
-  // At the very bottom, short final sections can never reach the reading line, so they
-  // would never light up. Treat "scrolled to the end" as "reading the last section".
-  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-  if (atBottom) return items.at(-1)?.slug;
-
-  let active: string | undefined;
-  for (const item of items) {
+/** The heading the reader is in, from where the headings are right now. */
+function findActive(items: readonly TocItem[], pinned: string | undefined): string | undefined {
+  const headings = items.flatMap(({ slug }) => {
     // Looked up every time rather than cached: island sections (drills, exit criteria)
     // re-render on hydration and replace the nodes a cache would be holding.
-    const element = document.getElementById(item.slug);
-    if (!element) continue;
-    if (element.getBoundingClientRect().top <= READING_LINE_PX) active = item.slug;
-    else break;
-  }
-  return active;
+    const element = document.getElementById(slug);
+    return element ? [{ slug, top: element.getBoundingClientRect().top }] : [];
+  });
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  return activeHeading(headings, { atBottom, pinned });
+}
+
+/** Keys that scroll a page. Pressing one means the reader has moved on from what they clicked. */
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+
+/**
+ * Remembers the section the reader jumped to, until they scroll by themselves.
+ *
+ * Any link to a section counts (this list, the folded one, the sidebar), as does arriving
+ * with a `#section` in the address. The scroll events a jump causes look the same as the
+ * reader's own, so the pin is released by what causes scrolling: wheel, touch, keys, or
+ * grabbing the scrollbar.
+ */
+function usePinnedSection(onChange: () => void): { current: string | undefined } {
+  const pinned = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const pin = (hash: string): void => {
+      pinned.current = decodeURIComponent(hash.slice(1)) || undefined;
+      onChange();
+    };
+    const release = (): void => {
+      pinned.current = undefined;
+    };
+    // `hashchange` alone would miss a second click on the same link.
+    const onClick = (event: MouseEvent): void => {
+      const link = (event.target as Element | null)?.closest?.("a[href*='#']") as HTMLAnchorElement | null;
+      if (link && link.pathname === location.pathname && link.hash) pin(link.hash);
+    };
+    const onHashChange = (): void => pin(location.hash);
+    const onKey = (event: KeyboardEvent): void => {
+      if (SCROLL_KEYS.has(event.key)) release();
+    };
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.clientX >= document.documentElement.clientWidth) release();
+    };
+
+    if (location.hash) pin(location.hash);
+    document.addEventListener("click", onClick);
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+    };
+  }, [onChange]);
+  return pinned;
 }
 
 /**
@@ -69,14 +109,33 @@ function useScrollFrame(onFrame: () => void): void {
  */
 export function OnThisPage({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState<string | undefined>(undefined);
+  const nav = useRef<HTMLElement>(null);
+  // Bumping this asks for a fresh reading; the pin itself lives in a ref.
+  const [jumps, setJumps] = useState(0);
+  const onJump = useCallback(() => setJumps((count) => count + 1), []);
+  const pinned = usePinnedSection(onJump);
   // Memoised so the scroll listeners are not torn down and re-added on every render.
-  const update = useCallback(() => setActive(findActive(items)), [items]);
+  const update = useCallback(() => setActive(findActive(items, pinned.current)), [items, pinned]);
   useScrollFrame(update);
+  useEffect(update, [jumps, update]);
+
+  // A long list scrolls by itself, so follow the lit item. The offset is set directly:
+  // `scrollIntoView()` would also move the page the reader is scrolling.
+  useEffect(() => {
+    const scroller = nav.current?.closest<HTMLElement>("[data-scroll-container]");
+    const link = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    if (!scroller || !link) return;
+    const list = scroller.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    const margin = 48;
+    if (item.top < list.top + margin) scroller.scrollTop += item.top - list.top - margin;
+    else if (item.bottom > list.bottom - margin) scroller.scrollTop += item.bottom - list.bottom + margin;
+  }, [active]);
 
   if (items.length === 0) return null;
 
   return (
-    <nav aria-labelledby="on-this-page-label" className="text-sm">
+    <nav ref={nav} aria-labelledby="on-this-page-label" className="text-sm">
       <p id="on-this-page-label" className="pb-3 text-xs font-semibold uppercase tracking-wider text-faint">
         On this page
       </p>

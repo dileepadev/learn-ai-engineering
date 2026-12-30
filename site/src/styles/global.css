@@ -56,6 +56,10 @@
   /* Errors and destructive actions. Dark enough on light, light enough on dark, to be text. */
   --danger: oklch(0.52 0.2 27);
   --danger-text: oklch(1 0 0);
+  /* Callout titles are text, so each colour clears 4.5:1 on its own tinted box. */
+  --callout-tip: oklch(0.48 0.12 156);
+  --callout-important: oklch(0.5 0.19 300);
+  --callout-warning: oklch(0.5 0.11 70);
   --shadow: 0 1px 2px oklch(0.2 0.02 260 / 0.06), 0 4px 16px oklch(0.2 0.02 260 / 0.06);
 
   /* Editor syntax colours. Defined as variables so CodeMirror follows the theme toggle
@@ -89,6 +93,9 @@
   --accent-text: oklch(0.16 0.02 255);
   --danger: oklch(0.72 0.17 25);
   --danger-text: oklch(0.16 0.03 25);
+  --callout-tip: oklch(0.78 0.15 156);
+  --callout-important: oklch(0.78 0.13 300);
+  --callout-warning: oklch(0.82 0.14 78);
   --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 20px oklch(0 0 0 / 0.28);
 
   --cm-keyword: oklch(0.76 0.15 305);
@@ -122,7 +129,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Anchored headings otherwise land under the sticky header. */
+    /* Anchored headings otherwise land under the sticky header. This is the only offset:
+       a `scroll-margin-top` on the headings would add to it (see lib/toc.ts). */
     scroll-padding-top: 5rem;
   }
 
@@ -213,7 +221,6 @@
     font-size: 1.5rem;
     font-weight: 650;
     letter-spacing: -0.015em;
-    scroll-margin-top: 5rem;
   }
 
   .prose h3 {
@@ -222,7 +229,6 @@
     font-size: 1.175rem;
     font-weight: 650;
     letter-spacing: -0.01em;
-    scroll-margin-top: 5rem;
   }
 
   .prose h4 {
@@ -343,10 +349,50 @@
     color: var(--text-muted);
   }
 
-  /* GitHub callouts (`> [!TIP]`) arrive as a blockquote whose first line is the marker.
-     Style the container; the marker paragraph is handled below. */
-  .prose blockquote p:first-child strong:only-child {
-    color: var(--accent);
+  /* GitHub callouts, marked up by `lib/callouts.ts`. Each kind only sets its colour. */
+  .prose .callout {
+    --callout: var(--accent);
+    border: 1px solid color-mix(in oklch, var(--callout) 35%, var(--border));
+    border-left: 3px solid var(--callout);
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--callout) 6%, var(--surface));
+    padding: 0.85rem 1.1rem;
+    color: var(--text);
+  }
+
+  .prose .callout > * + * {
+    margin-top: 0.4rem;
+  }
+
+  .prose .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--callout);
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  .prose .callout-title svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .prose .callout-tip {
+    --callout: var(--callout-tip);
+  }
+
+  .prose .callout-important {
+    --callout: var(--callout-important);
+  }
+
+  .prose .callout-warning {
+    --callout: var(--callout-warning);
+  }
+
+  .prose .callout-caution {
+    --callout: var(--danger);
   }
 
   .prose table {
