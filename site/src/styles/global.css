@@ -183,7 +183,12 @@
   }
 
   html {
+    /* The colours are inherited by every scrolling box; the width below is not. */
     scrollbar-color: var(--border-strong) var(--surface);
+  }
+
+  * {
+    scrollbar-width: thin;
   }
 
   /*
