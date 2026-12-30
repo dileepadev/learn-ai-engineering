@@ -24,9 +24,11 @@ export default defineConfig({
   markdown: {
     // The lessons are dense with fenced Python. Shiki's dual-theme output lets one
     // build serve both colour schemes via CSS variables, so highlighting follows the
-    // site's dark mode without shipping a second copy of every token.
+    // site's dark mode without shipping a second copy of every token. The plain GitHub themes
+    // draw comments below the 4.5:1 contrast that small text needs, and the lessons teach
+    // through comments.
     shikiConfig: {
-      themes: { light: "github-light", dark: "github-dark" },
+      themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
       wrap: false,
     },
   },

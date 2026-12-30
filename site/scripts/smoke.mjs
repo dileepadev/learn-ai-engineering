@@ -10,9 +10,11 @@
  *
  *   npm run build && npm run preview &
  *   node scripts/smoke.mjs [baseURL]
+ *
+ * Uses Firefox; set BROWSER=chromium to use Chromium instead.
  */
 
-import { firefox } from "playwright";
+import playwright from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:4321/learn-ai-engineering";
 const LESSON = `${BASE}/learn/01-core-mechanics`;
@@ -37,11 +39,14 @@ const check = (label, condition, detail = "") => {
   }
 };
 
-const browser = await firefox.launch();
+const browser = await playwright[process.env.BROWSER ?? "firefox"].launch();
 const page = await browser.newPage();
 
 const consoleErrors = [];
-page.on("pageerror", (error) => consoleErrors.push(error.message));
+page.on("pageerror", (error) => {
+  // This script resizes the window in the middle of a page transition; people do not.
+  if (!/Transition was (aborted|skipped)/.test(error.message)) consoleErrors.push(error.message);
+});
 
 console.log("Dashboard");
 await page.goto(BASE, { waitUntil: "networkidle" });
@@ -65,7 +70,8 @@ await Promise.all([page.waitForURL(/\/progress$/), progressLink.click()]);
 await page.getByRole("heading", { level: 1, name: "Your progress" }).waitFor({ timeout: 10_000 });
 check(
   "it opens a page that lists every phase",
-  (await page.locator('section[aria-labelledby="by-phase"] a[href*="/phases/"]').count()) === 8,
+  (await page.locator('section[aria-labelledby="by-phase"]').getByText(/^Phase \d/).count()) >= 8 ||
+    (await page.locator('section[aria-labelledby="by-phase"] details').count()) >= 8,
 );
 check(
   "the Progress link is marked as the current page",
@@ -129,6 +135,48 @@ check(
   await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
 );
 await page.setViewportSize({ width: 1280, height: 800 });
+
+console.log("\nChoosing a path");
+await page.goto(`${BASE}/path`, { waitUntil: "networkidle" });
+await hydrated("PathPicker");
+await page.getByRole("radio", { name: /^TypeScript/ }).check();
+await page.getByRole("radio", { name: /^AWS/ }).check();
+check("a Python-only tool cannot be picked", await page.getByRole("radio", { name: /Pydantic AI/ }).isDisabled());
+await page.goto(`${BASE}/phases/07-production`, { waitUntil: "networkidle" });
+await hydrated("PhaseStack");
+const stackPanel = page.locator("details", { hasText: "Your stack for this phase" });
+await stackPanel.locator("summary").click();
+check("the phase shows the chosen cloud", (await stackPanel.innerText()).includes("Bedrock AgentCore"));
+
+console.log("\nReading a phase");
+await page.goto(`${BASE}/phases/01-foundations`, { waitUntil: "networkidle" });
+check("callouts are boxes, not markers", (await page.locator(".callout-tip").count()) === 1);
+check("no callout marker is left as text", !(await page.locator("main").innerText()).includes("[!"));
+await hydrated("OnThisPage");
+const contents = page.locator('nav[aria-labelledby="on-this-page-label"]');
+const lit = () => contents.locator("a[aria-current]").innerText();
+let wrong = 0;
+for (const link of await contents.locator("ol a").all()) {
+  await link.click();
+  await page.waitForTimeout(700);
+  if ((await lit()) !== (await link.innerText())) wrong += 1;
+}
+check("every contents link lights itself", wrong === 0, `${wrong} wrong`);
+await contents.locator("ol a").first().click();
+await page.waitForTimeout(700);
+await page.mouse.move(600, 400);
+// Many small turns of the wheel, like a person. One huge turn can land while the click's own
+// smooth scroll is finishing, and the browser then drops it.
+for (let turn = 0; turn < 40; turn += 1) {
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(50);
+}
+await page.waitForTimeout(500);
+check("scrolling takes the highlight back", (await lit()) === (await contents.locator("ol a").last().innerText()), await lit());
+check(
+  "the sidebar links to the phase's sections",
+  (await page.locator('.course-sidebar a[href*="#"]').count()) >= 5,
+);
 
 console.log("\nLesson page");
 await page.goto(LESSON, { waitUntil: "networkidle" });

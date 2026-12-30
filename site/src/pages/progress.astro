@@ -12,6 +12,7 @@ const phases = await loadPhaseDetails();
   title="Your progress"
   description="See how far along you are in each phase, and export, import, or reset your saved learning progress."
   activePage="progress"
+  noindex
 >
   <ProgressManager client:load phases={phases} />
 </Base>

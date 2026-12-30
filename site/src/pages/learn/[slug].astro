@@ -29,7 +29,11 @@ if (checks.length > 0) toc.push({ depth: 2, slug: "checks", text: "Check yoursel
 if (topic) toc.push({ depth: 2, slug: "drills", text: "Drills" });
 ---
 
-<Docs title={lesson.data.title} toc={toc}>
+<Docs
+  title={lesson.data.title}
+  description={`${lesson.data.title}: a short Python lesson for AI engineering, with quick checks and drills you can run in your browser.`}
+  toc={toc}
+>
   {topic && <LessonHeader slot="header" client:load topicId={topic.id} lessonSlug={lesson.id} />}
 
   <article class="prose mt-10">

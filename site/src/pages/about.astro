@@ -5,6 +5,7 @@ import { StackSummary } from "../components/StackSummary.tsx";
 import { loadChoices } from "../lib/choicesSchema.ts";
 import { href, REPO } from "../lib/href.ts";
 import { EDITION, NEXT_EDITION } from "../lib/edition.ts";
+import { shortEffort } from "../lib/sprint.ts";
 
 // Mirrors the README's "What the 2026 market asks for" table; the sources behind every
 // figure are on the /role page (`phases/the-role.md`).
@@ -63,6 +64,7 @@ const phases = phaseEntries
     slug: entry.id,
     focus: entry.data.goal ?? "",
     builds: entry.data.youBuild ?? "",
+    hours: shortEffort(entry.data.effort),
   }));
 
 ---
@@ -102,7 +104,7 @@ const phases = phaseEntries
         </div>
         <div class="rounded-xl border border-line bg-raised p-3.5 shadow-xs">
           <div class="text-xs font-medium text-muted">Language</div>
-          <div class="text-lg font-bold text-ink">Python Native</div>
+          <div class="text-lg font-bold text-ink">Python first</div>
         </div>
       </div>
     </header>
@@ -202,42 +204,37 @@ const phases = phaseEntries
           The 8-Phase Curriculum
         </h2>
         <p class="text-sm text-muted">
-          Phases build directly on each other: projects from early phases are instrumented and deployed in later phases.
+          Projects from early phases are instrumented and deployed in later ones, so the order helps. You can still start anywhere.
         </p>
       </div>
 
-      <div class="space-y-3">
+      <ol class="grid gap-4 md:grid-cols-2">
         {phases.map((p) => (
-          <div class="rounded-xl border border-line bg-raised p-4 sm:p-5 shadow-xs transition-colors hover:border-line-strong space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <a
-                href={href(`/phases/${p.slug}`)}
-                class="font-bold text-ink text-base hover:text-accent transition-colors flex items-center gap-2"
-              >
-                <span class="rounded bg-sunken px-2 py-0.5 font-mono text-xs text-muted border border-line">
-                  Phase {p.num}
+          <li>
+            <a
+              href={href(`/phases/${p.slug}`)}
+              class="group card-interactive flex h-full flex-col rounded-xl border border-line bg-raised p-5"
+            >
+              <span class="flex items-center gap-3">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft font-mono text-sm font-bold text-accent">
+                  {Number(p.num)}
                 </span>
-                {p.title}
-                <span class="text-muted text-xs font-normal">→</span>
-              </a>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-2 text-xs">
-              {p.focus ? (
-                <div>
-                  <span class="font-medium text-muted">Goal:</span>{" "}
-                  <span class="text-ink">{p.focus}</span>
-                </div>
-              ) : null}
-              {p.builds ? (
-                <div>
-                  <span class="font-medium text-muted">You build:</span>{" "}
-                  <span class="text-ink">{p.builds}</span>
-                </div>
-              ) : null}
-            </div>
-          </div>
+                <h3 class="font-semibold leading-snug text-ink group-hover:text-accent">{p.title}</h3>
+              </span>
+              <span class="mt-3 block text-sm leading-relaxed text-muted">{p.focus}</span>
+              {p.builds && (
+                <span class="mt-3 block border-l-2 border-line-strong pl-3 text-sm leading-relaxed text-ink">
+                  <span class="font-medium">You build:</span> {p.builds}
+                </span>
+              )}
+              <span class="mt-auto flex items-center justify-between pt-4 text-xs text-muted">
+                <span>{p.hours}</span>
+                <span class="font-medium text-accent">Open phase →</span>
+              </span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
 
     <!-- The Stack & Toolchain -->
@@ -287,16 +284,15 @@ const phases = phaseEntries
           Phase 1 runs <strong>30–50 hours</strong> if Python is new (a fraction of that as a refresher); Phases 2–3 run 15–25 each, Phases 4–7 run 25–40 each, and the capstone is as big as you make it. At ~10 hours/week, that's roughly six months to a defensible, production-grade skillset.
         </p>
         <p class="text-xs text-muted leading-relaxed">
-          The {EDITION} edition is built to be finished by <strong>31 December {EDITION}</strong>. The
-          dashboard's sprint planner turns what you have left into the hours a week it takes, and
-          the {NEXT_EDITION} edition will be a new release with a refreshed curriculum.
+          Pick your own finish date on the dashboard, and the planner turns what you have left into
+          hours a week. The {NEXT_EDITION} edition will be a new release with a refreshed curriculum.
         </p>
       </div>
 
       <div class="rounded-xl border border-line bg-raised p-5 space-y-2 shadow-xs">
         <h3 class="font-bold text-ink text-base">Budget & Hardware</h3>
         <p class="text-xs text-muted leading-relaxed">
-          Designed to run on ordinary laptop hardware (local Ollama models on CPU). Total API spend is roughly <strong>$50–$150</strong> plus ~$10–$30 for rented serverless GPUs in Phase 7.
+          Designed to run on ordinary laptop hardware (local Ollama models on CPU). Every phase has a free path. Paying as you go adds up to roughly <strong>$30 to $110</strong> for Phases 1 to 7, then $10 to $30 a month while the capstone is live. Each phase page shows its own figure and the assumptions behind it.
         </p>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { useProgress, useHydrated } from "../lib/useProgress.ts";
 import { ProgressRing, ProgressBar } from "./ProgressRing.tsx";
 import { SprintPanel } from "./SprintPanel.tsx";
 import { EDITION } from "../lib/edition.ts";
+import { shortEffort } from "../lib/sprint.ts";
 import { emit, OPEN_SEARCH } from "../lib/events.ts";
 import { pathNames, resolvePath } from "../lib/choices.ts";
 import type { Choices } from "../lib/choicesSchema.ts";
@@ -44,20 +45,6 @@ const STATUS_DOT: Record<Status, string> = {
   "in-progress": "bg-doing",
   upcoming: "bg-line-strong",
 };
-
-/**
- * Condense a phase's effort line to the hours it names.
- *
- * The docs write these as full sentences — Phase 1's is "~30–50 hours if Python is new
- * territory; a fraction of that as a refresher. Either way, don't skip the projects." —
- * which is right for a phase page and far too long for a card footer. The full text is
- * still shown in the phase header.
- */
-function shortEffort(effort: string | undefined): string | undefined {
-  if (!effort) return undefined;
-  const hours = /~?\s*\d+\s*[–—-]?\s*\d*\s*hours?/i.exec(effort);
-  return hours ? hours[0].replace(/\s+/g, " ").trim() : undefined;
-}
 
 function StatusPill({ status }: { status: Status }) {
   return (

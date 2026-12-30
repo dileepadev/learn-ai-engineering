@@ -43,8 +43,6 @@ describe("reader-facing text has no em-dashes", () => {
 
   it("in the site's own copy", () => {
     const files = filesUnder("site/src", [".astro", ".tsx"]);
-    // `Dashboard.tsx` matches ranges typed with any dash; that is a pattern, not copy.
-    const found = dashes(files, withoutComments).filter((line) => !line.includes("hours?/i"));
-    expect(found).toEqual([]);
+    expect(dashes(files, withoutComments)).toEqual([]);
   });
 });

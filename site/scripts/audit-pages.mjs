@@ -9,9 +9,11 @@
  * Needs a server running (`npm run dev` or `npm run preview`):
  *
  *   node scripts/audit-pages.mjs [baseURL]
+ *
+ * Uses Firefox; set BROWSER=chromium to use Chromium instead.
  */
 
-import { firefox } from "playwright";
+import playwright from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:4321/learn-ai-engineering";
 
@@ -22,6 +24,8 @@ const PAGES = [
   ["lesson 01", "/learn/01-core-mechanics"],
   ["lesson 07 (classes)", "/learn/07-oop-just-enough"],
   ["lesson 11 (sql, ungraded)", "/learn/11-a-little-sql"],
+  ["phase 7 (stack panel)", "/phases/07-production"],
+  ["choose your path", "/path"],
   ["the role", "/role"],
   ["about", "/about"],
   ["progress", "/progress"],
@@ -41,7 +45,46 @@ const IGNORED = [
   /downloadable font/i,
 ];
 
-const browser = await firefox.launch();
+/** Runs in the page: visible text whose colour is too close to what is behind it. */
+function lowContrast() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  // Painting the colours resolves oklch() and transparency the way the browser does.
+  const paint = (colours) => {
+    context.clearRect(0, 0, 1, 1);
+    for (const colour of colours) {
+      context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+    }
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const found = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = walker.currentNode.textContent.trim();
+    const element = walker.currentNode.parentElement;
+    if (!text || !element?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (element.closest("[aria-hidden=true], :disabled, script, style, .sr-only")) continue;
+    if (element.closest("label")?.querySelector(":disabled")) continue;
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) layers.unshift(getComputedStyle(node).backgroundColor);
+    const style = getComputedStyle(element);
+    const back = luminance(paint(layers));
+    const front = luminance(paint([...layers, style.color]));
+    const ratio = (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05);
+    const size = Number.parseFloat(style.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) found.add(`contrast ${ratio.toFixed(2)}: "${text.slice(0, 40)}" (${style.color})`);
+  }
+  return [...found].slice(0, 12);
+}
+
+const browser = await playwright[process.env.BROWSER ?? "firefox"].launch();
 let total = 0;
 
 for (const [label, path] of PAGES) {
@@ -54,6 +97,8 @@ for (const [label, path] of PAGES) {
   };
 
   page.on("console", (message) => {
+    // The 404 page is expected to be served with a 404 status, which browsers log.
+    if (path.includes("does-not-exist") && message.text().includes("404")) return;
     if (message.type() === "error" || message.type() === "warning") {
       note(`[console.${message.type()}] ${message.text()}`);
     }
@@ -132,6 +177,19 @@ for (const [label, path] of PAGES) {
   });
 
   problems.push(...a11y);
+
+  // Contrast in both themes (WCAG AA), then every width we support, from 320px up.
+  for (const dark of [false, true]) {
+    await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+    await page.waitForTimeout(300);
+    for (const found of await page.evaluate(lowContrast)) note(`[${dark ? "dark" : "light"}] ${found}`);
+  }
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(150);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (extra > 0) note(`scrolls sideways by ${extra}px at ${width}px`);
+  }
 
   const unique = [...new Set(problems)];
   console.log(`\n### ${label}  (${path})`);
