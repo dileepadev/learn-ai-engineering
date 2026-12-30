@@ -1,6 +1,10 @@
 /**
- * The year-end planner: what is left, when each phase has to be finished to make the
- * edition's deadline, and whether the learner's weekly hours get them there.
+ * The planner: what is left, when each phase has to be finished to make the finish date, and
+ * whether the learner's weekly hours get them there.
+ *
+ * The finish date is the learner's own if they set one, otherwise the edition's deadline.
+ * Once nobody could meet the edition's deadline any more there is no sensible default, so the
+ * planner asks for a date instead of telling everyone who arrives later that they missed it.
  *
  * Everything here is a pure function of today's date, the deadline, and progress, so the
  * plan is recomputed on every view and never goes stale. Two simplifications, stated
@@ -29,14 +33,14 @@ export interface PhaseTarget {
   hoursLeft: number;
   /** Finish by this local date to stay on schedule; null once done or past the deadline. */
   finishBy: string | null;
-  /** `current` is the first unfinished phase — the one to be working on now. */
+  /** `current` is the phase the learner is working on now (see `currentPhase`). */
   state: "done" | "current" | "upcoming";
 }
 
-export type Pace = "done" | "on-track" | "behind" | "unknown" | "over";
+export type Pace = "done" | "on-track" | "behind" | "unknown" | "over" | "no-date";
 
 export interface SprintPlan {
-  /** Days from today to the deadline, both included; 0 once the deadline has passed. */
+  /** Days from today to the deadline, both included; 0 once it has passed or if there is none. */
   daysLeft: number;
   hoursLeft: number;
   /** Hours a week needed to finish on time; null when no days are left. */
@@ -99,43 +103,88 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 }
 
+/** Hours left across every phase, after what is already ticked. */
+export function hoursRemaining(phases: readonly PhaseLoad[]): number {
+  return phases.reduce(
+    (sum, phase) => sum + phase.effortHours * (1 - clamp01(phase.doneFraction)),
+    0,
+  );
+}
+
+/**
+ * The date to plan towards, or null when the learner has to pick one.
+ *
+ * The learner's own date always wins, even after it has passed, so the panel can say so
+ * rather than quietly switching to another date. The edition's date is only a default, and
+ * it stops being offered once it is out of reach: a newcomer on its last day should be asked
+ * when they want to finish, not told to work 1,700 hours a week.
+ */
+export function planDeadline(input: {
+  finishBy: string | null;
+  editionDeadline: string;
+  today: string;
+  hoursLeft: number;
+  maxHoursPerWeek: number;
+}): string | null {
+  const { finishBy, editionDeadline, today, hoursLeft, maxHoursPerWeek } = input;
+  if (finishBy) return finishBy;
+  const daysLeft = daysBetween(today, editionDeadline) + 1;
+  if (daysLeft <= 0) return null;
+  return (hoursLeft * 7) / daysLeft <= maxHoursPerWeek ? editionDeadline : null;
+}
+
 /**
  * Plan the rest of the edition from today.
  *
- * Remaining days are shared out across unfinished phases in order, in proportion to the
- * hours each has left, so every phase gets a "finish by" date and the last one lands on the
- * deadline. Whether that is achievable is a separate question, answered by comparing the
- * hours a week it needs with the hours a week the learner says they have.
+ * Remaining days are shared out across unfinished phases, in proportion to the hours each
+ * has left, so every phase gets a "finish by" date and the last one lands on the deadline.
+ * The phase being worked on comes first, then the others in roadmap order: phases can be
+ * done in any order, and the plan has to follow the learner rather than the other way round.
+ *
+ * Whether that is achievable is a separate question, answered by comparing the hours a week
+ * it needs with the hours a week the learner says they have.
  */
 export function planSprint(input: {
   today: string;
-  deadline: string;
+  deadline: string | null;
   phases: PhaseLoad[];
   hoursPerWeek: number | null;
+  /** Slug of the phase being worked on; defaults to the first unfinished one. */
+  current?: string | null;
 }): SprintPlan {
   const { today, deadline, phases, hoursPerWeek } = input;
+  const isDone = (phase: PhaseLoad): boolean => clamp01(phase.doneFraction) >= 1;
 
   const hoursLeftByPhase = phases.map((phase) => phase.effortHours * (1 - clamp01(phase.doneFraction)));
-  const hoursLeft = hoursLeftByPhase.reduce((sum, hours) => sum + hours, 0);
-  const daysLeft = Math.max(0, daysBetween(today, deadline) + 1);
-  const allDone = phases.every((phase) => clamp01(phase.doneFraction) >= 1);
+  const hoursLeft = hoursRemaining(phases);
+  const daysLeft = deadline === null ? 0 : Math.max(0, daysBetween(today, deadline) + 1);
+  const allDone = phases.every(isDone);
 
+  const unfinished = phases.map((_, index) => index).filter((index) => !isDone(phases[index]!));
+  const current =
+    unfinished.find((index) => phases[index]!.slug === input.current) ?? unfinished[0];
+  const schedule = [
+    ...unfinished.filter((index) => index === current),
+    ...unfinished.filter((index) => index !== current),
+  ];
+
+  const finishByIndex = new Map<number, string>();
   let cumulative = 0;
-  let currentAssigned = false;
-  const targets: PhaseTarget[] = phases.map((phase, index) => {
-    const left = hoursLeftByPhase[index]!;
-    if (clamp01(phase.doneFraction) >= 1) {
-      return { slug: phase.slug, title: phase.title, hoursLeft: 0, finishBy: null, state: "done" };
+  for (const index of schedule) {
+    cumulative += hoursLeftByPhase[index]!;
+    if (daysLeft > 0 && hoursLeft > 0) {
+      const day = Math.max(1, Math.ceil((daysLeft * cumulative) / hoursLeft));
+      finishByIndex.set(index, addDays(today, day - 1));
     }
-    cumulative += left;
-    const finishBy =
-      daysLeft > 0 && hoursLeft > 0
-        ? addDays(today, Math.max(1, Math.ceil((daysLeft * cumulative) / hoursLeft)) - 1)
-        : null;
-    const state = currentAssigned ? "upcoming" : "current";
-    currentAssigned = true;
-    return { slug: phase.slug, title: phase.title, hoursLeft: left, finishBy, state };
-  });
+  }
+
+  const targets: PhaseTarget[] = phases.map((phase, index) => ({
+    slug: phase.slug,
+    title: phase.title,
+    hoursLeft: isDone(phase) ? 0 : hoursLeftByPhase[index]!,
+    finishBy: finishByIndex.get(index) ?? null,
+    state: isDone(phase) ? "done" : index === current ? "current" : "upcoming",
+  }));
 
   const hoursPerWeekNeeded = daysLeft > 0 ? (hoursLeft * 7) / daysLeft : null;
 
@@ -146,11 +195,12 @@ export function planSprint(input: {
     // `ceil` would turn 70.00000000000001 into a phantom 71st day.
     const daysNeeded = Math.ceil((hoursLeft * 7) / hoursPerWeek - 1e-9);
     projectedFinish = addDays(today, daysNeeded - 1);
-    daysToSpare = daysBetween(projectedFinish, deadline);
+    daysToSpare = deadline === null ? null : daysBetween(projectedFinish, deadline);
   }
 
   let pace: Pace;
   if (allDone) pace = "done";
+  else if (deadline === null) pace = "no-date";
   else if (daysLeft === 0) pace = "over";
   else if (daysToSpare === null) pace = "unknown";
   else pace = daysToSpare >= 0 ? "on-track" : "behind";

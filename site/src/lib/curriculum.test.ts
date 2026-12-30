@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   criterionKey,
+  currentPhase,
   describeBreakdown,
   exerciseKey,
   nextUp,
   overallProgress,
   phaseProgress,
+  retiredTicks,
+  sectionProgress,
   topicByLessonSlug,
   topicProgress,
   topics,
@@ -179,8 +182,17 @@ describe("nextUp", () => {
   const slugs = ["01-foundations", "02-llms-and-model-apis"];
   const counts: Record<string, PhaseCounts> = {
     "01-foundations": { criteria: 8, parts: ["p1"] },
-    "02-llms-and-model-apis": { criteria: 5, parts: ["q1", "q2"] },
+    "02-llms-and-model-apis": {
+      criteria: 5,
+      title: "LLMs & Model APIs",
+      parts: ["02-llms-and-model-apis/skills/q1", "02-llms-and-model-apis/project/q2"],
+      sections: [
+        { id: "skills", title: "Core skills", anchor: "core-skills" },
+        { id: "project", title: "Project", anchor: "the-project" },
+      ],
+    },
   };
+  const at = "2026-12-30T10:00:00.000Z";
 
   /** Everything in Phase 1 finished: every topic, its part, and its criteria. */
   function withPhaseOneDone(): ProgressState {
@@ -197,13 +209,13 @@ describe("nextUp", () => {
   });
 
   it("resumes the topic you last visited, not the first unfinished one", () => {
-    state.lastVisited = { lessonSlug: "05-files-and-json", at: new Date().toISOString() };
+    state.lastWorked = { phase: "01-foundations", topic: "05-files-and-json", at };
     expect(nextUp(state, slugs, counts)?.href).toBe("/learn/05-files-and-json");
   });
 
-  it("falls through to the first unfinished topic when the last visit is complete", () => {
+  it("moves to the topic after the last one when that is complete", () => {
     const completed = withTopicsComplete("00_python_basics");
-    completed.lastVisited = { lessonSlug: "00-python-basics", at: new Date().toISOString() };
+    completed.lastWorked = { phase: "01-foundations", topic: "00-python-basics", at };
     expect(nextUp(completed, slugs, counts)?.href).toBe("/learn/01-core-mechanics");
   });
 
@@ -216,24 +228,90 @@ describe("nextUp", () => {
     const done = withTopicsComplete(...topics.map((topic) => topic.id));
     expect(nextUp(done, slugs, counts)).toMatchObject({
       kind: "phase",
-      href: "/phases/01-foundations",
+      href: "/phases/01-foundations#exit-criteria",
     });
   });
 
   it("moves on to the next phase once Phase 1 is complete", () => {
     const next = nextUp(withPhaseOneDone(), slugs, counts);
-    expect(next).toMatchObject({ kind: "phase", href: "/phases/02-llms-and-model-apis" });
-    expect(next?.detail).toBe("7 of 7 items left");
+    expect(next).toMatchObject({
+      kind: "phase",
+      href: "/phases/02-llms-and-model-apis#core-skills",
+      label: "Phase 2: LLMs & Model APIs",
+      detail: "Core skills: 0 of 1 done",
+    });
+  });
+
+  it("stays in a later phase the learner chose to start with", () => {
+    state.lastWorked = { phase: "02-llms-and-model-apis", section: "project", at };
+    expect(currentPhase(state, slugs, counts)).toBe("02-llms-and-model-apis");
+    expect(nextUp(state, slugs, counts)?.href).toBe("/phases/02-llms-and-model-apis#the-project");
+  });
+
+  it("goes on to what is left of the phase, then its exit criteria", () => {
+    state.lastWorked = { phase: "02-llms-and-model-apis", section: "project", at };
+    state.parts["02-llms-and-model-apis/project/q2"] = true;
+    expect(nextUp(state, slugs, counts)?.href).toBe("/phases/02-llms-and-model-apis#core-skills");
+    state.parts["02-llms-and-model-apis/skills/q1"] = true;
+    expect(nextUp(state, slugs, counts)).toMatchObject({
+      href: "/phases/02-llms-and-model-apis#exit-criteria",
+      detail: "Exit criteria: 0 of 5 ticked",
+    });
+  });
+
+  it("comes back round to skipped phases once the later ones are done", () => {
+    state.lastWorked = { phase: "02-llms-and-model-apis", section: "project", at };
+    state.parts["02-llms-and-model-apis/skills/q1"] = true;
+    state.parts["02-llms-and-model-apis/project/q2"] = true;
+    for (let i = 0; i < 5; i += 1) state.criteria[criterionKey("02-llms-and-model-apis", i)] = true;
+    expect(currentPhase(state, slugs, counts)).toBe("01-foundations");
+    expect(nextUp(state, slugs, counts)?.href).toBe("/learn/00-python-basics");
   });
 
   it("returns null when everything is complete", () => {
     const done = withPhaseOneDone();
-    done.parts.q1 = true;
-    done.parts.q2 = true;
+    done.parts["02-llms-and-model-apis/skills/q1"] = true;
+    done.parts["02-llms-and-model-apis/project/q2"] = true;
     for (let i = 0; i < 5; i += 1) {
       done.criteria[criterionKey("02-llms-and-model-apis", i)] = true;
     }
     expect(nextUp(done, slugs, counts)).toBeNull();
+  });
+});
+
+describe("sections and retired ticks", () => {
+  const counts: PhaseCounts = {
+    criteria: 1,
+    parts: ["04-rag/a/1", "04-rag/a/2", "04-rag/b/1"],
+    sections: [
+      { id: "a", title: "A", anchor: "a" },
+      { id: "b", title: "B", anchor: "b" },
+    ],
+  };
+
+  it("splits a phase's parts by section, adding up to the phase", () => {
+    state.parts["04-rag/a/1"] = true;
+    state.parts["04-rag/b/1"] = true;
+    const sections = sectionProgress(counts, state);
+    expect(sections.map(({ done, total, status }) => [done, total, status])).toEqual([
+      [1, 2, "in-progress"],
+      [1, 1, "complete"],
+    ]);
+    expect(sections.reduce((sum, section) => sum + section.done, 0)).toBe(
+      phaseProgress("04-rag", counts, state).breakdown.parts.done,
+    );
+  });
+
+  it("names ticks on items that are gone, and only those", () => {
+    state.parts["04-rag/a/1"] = true;
+    state.parts["04-rag/a/old"] = true;
+    state.criteria["04-rag.0"] = true;
+    state.criteria["04-rag.7"] = true;
+    state.wording["04-rag/a/old"] = "The old wording";
+    expect(retiredTicks(state, { "04-rag": counts })).toEqual([
+      { key: "04-rag/a/old", phase: "04-rag", text: "The old wording" },
+      { key: "04-rag.7", phase: "04-rag", text: undefined },
+    ]);
   });
 });
 

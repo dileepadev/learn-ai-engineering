@@ -141,6 +141,19 @@ export function topicProgress(topic: TopicSummary, state: ProgressState): TopicP
 export interface PhaseCounts {
   criteria: number;
   parts: readonly string[];
+  /** The phase's name, for "Continue" and other places that only have the counts. */
+  title?: string;
+  /** The tracked sections, in document order. */
+  sections?: readonly PhaseSection[];
+}
+
+/** One tracked section of a phase doc: a heading with checkboxes under it. */
+export interface PhaseSection {
+  /** The middle segment of its parts' keys, e.g. `core-skills.embeddings`. */
+  id: string;
+  title: string;
+  /** The heading's id on the page, so links can land on it. */
+  anchor: string;
 }
 
 export const NO_COUNTS: PhaseCounts = { criteria: 0, parts: [] };
@@ -202,6 +215,30 @@ export function phaseProgress(
   };
 }
 
+export interface SectionProgress extends PhaseSection, Tally {
+  status: Status;
+}
+
+/**
+ * How far through each section of a phase the learner is.
+ *
+ * Counted from the same part keys as `phaseProgress`, so the sections always add up to the
+ * phase's parts figure.
+ */
+export function sectionProgress(counts: PhaseCounts, state: ProgressState): SectionProgress[] {
+  return (counts.sections ?? []).map((section) => {
+    const keys = counts.parts.filter((key) => key.split("/")[1] === section.id);
+    const done = keys.filter((key) => state.parts[key]).length;
+    const total = keys.length;
+    return {
+      ...section,
+      done,
+      total,
+      status: done === total && total > 0 ? "complete" : done > 0 ? "in-progress" : "upcoming",
+    };
+  });
+}
+
 /** "12/71 parts · 2/5 criteria" — the label under a phase's bar. */
 export function describeBreakdown(progress: PhaseProgress): string {
   const { parts, criteria, drills } = progress.breakdown;
@@ -218,54 +255,128 @@ export interface NextUp {
 }
 
 /**
+ * The phase the learner is in, or null when every phase is complete.
+ *
+ * Phases can be worked in any order, so this follows the last thing that was done rather
+ * than the first gap in the list. Once that phase is complete it moves to the next
+ * unfinished one after it, wrapping round to phases that were skipped. Someone who has done
+ * nothing yet starts at the first phase.
+ */
+export function currentPhase(
+  state: ProgressState,
+  phaseSlugs: readonly string[],
+  counts: Record<string, PhaseCounts>,
+): string | null {
+  const start = Math.max(0, phaseSlugs.indexOf(state.lastWorked?.phase ?? ""));
+  const inOrder = [...phaseSlugs.slice(start), ...phaseSlugs.slice(0, start)];
+  return (
+    inOrder.find(
+      (slug) => phaseProgress(slug, counts[slug] ?? NO_COUNTS, state).status !== "complete",
+    ) ?? null
+  );
+}
+
+/** The next Part A topic: the last one worked on, else the next unfinished one after it. */
+function nextTopic(state: ProgressState): TopicSummary | undefined {
+  const start = Math.max(
+    0,
+    topics.findIndex((topic) => topic.lessonSlug === state.lastWorked?.topic),
+  );
+  return [...topics.slice(start), ...topics.slice(0, start)].find(
+    (topic) => topicProgress(topic, state).status !== "complete",
+  );
+}
+
+/**
  * The single most useful thing to do next.
  *
- * The rule, in order: finish the topic you last touched; otherwise start the first topic
- * that is not complete (tested-out topics count as complete); otherwise open the first
- * phase that still has unticked parts or criteria — Phase 1 included, since its own parts
- * and criteria outlive its drills. This is what makes the dashboard a guide rather than a
- * menu — there is always exactly one obvious next action.
+ * Within the current phase (see `currentPhase`), in order:
+ *
+ *  1. In Phase 1, a Part A topic, unless the learner was last ticking the phase doc itself.
+ *  2. The section last worked on, or the next unfinished one after it.
+ *  3. The exit criteria, once every section is ticked.
+ *
+ * This is what makes the dashboard a guide rather than a menu: there is always exactly one
+ * obvious next action, and it is where the learner left off.
  */
 export function nextUp(
   state: ProgressState,
-  phaseSlugs: string[],
+  phaseSlugs: readonly string[],
   counts: Record<string, PhaseCounts>,
 ): NextUp | null {
-  const unfinished = topics.filter((topic) => topicProgress(topic, state).status !== "complete");
+  const slug = currentPhase(state, phaseSlugs, counts);
+  if (!slug) return null;
 
-  const lastSlug = state.lastVisited?.lessonSlug;
-  const resumable = unfinished.find((topic) => topic.lessonSlug === lastSlug);
-  const target = resumable ?? unfinished[0];
+  const phaseCounts = counts[slug] ?? NO_COUNTS;
+  const lastSection = state.lastWorked?.phase === slug ? state.lastWorked.section : undefined;
+  const sections = sectionProgress(phaseCounts, state);
+  const start = Math.max(
+    0,
+    sections.findIndex((section) => section.id === lastSection),
+  );
+  const section = [...sections.slice(start), ...sections.slice(0, start)].find(
+    (candidate) => candidate.status !== "complete",
+  );
 
-  if (target) {
-    const progress = topicProgress(target, state);
+  const topic = slug === PHASE_WITH_LESSONS ? nextTopic(state) : undefined;
+  if (topic && !(lastSection && section)) {
+    const progress = topicProgress(topic, state);
     return {
       kind: "lesson",
-      href: `/learn/${target.lessonSlug}`,
-      label: `${target.number} — ${target.title}`,
+      href: `/learn/${topic.lessonSlug}`,
+      label: `${topic.number}. ${topic.title}`,
       detail:
         progress.done === 0
-          ? `${target.exerciseCount} drills to go`
+          ? `${topic.exerciseCount} drills to go`
           : `${progress.done} of ${progress.total} drills done`,
     };
   }
 
-  const nextPhase = phaseSlugs.find(
-    (slug) => phaseProgress(slug, counts[slug] ?? NO_COUNTS, state).status !== "complete",
-  );
-  if (!nextPhase) return null;
-
-  const progress = phaseProgress(nextPhase, counts[nextPhase] ?? NO_COUNTS, state);
-  const left = progress.total - progress.done;
+  const progress = phaseProgress(slug, phaseCounts, state);
+  const title = phaseCounts.title ?? slug.replace(/^\d{2}-/, "").replace(/-/g, " ");
+  const { criteria } = progress.breakdown;
   return {
     kind: "phase",
-    href: `/phases/${nextPhase}`,
-    label: nextPhase.replace(/^\d{2}-/, "").replace(/-/g, " "),
-    detail:
-      nextPhase === PHASE_WITH_LESSONS
-        ? `Part A done — ${left} parts and criteria left in this phase`
-        : `${left} of ${progress.total} items left`,
+    href: `/phases/${slug}${section ? `#${section.anchor}` : "#exit-criteria"}`,
+    label: `Phase ${Number(slug.slice(0, 2))}: ${title}`,
+    detail: section
+      ? `${section.title}: ${section.done} of ${section.total} done`
+      : `Exit criteria: ${criteria.done} of ${criteria.total} ticked`,
   };
+}
+
+/** A tick on something the current docs no longer contain. */
+export interface RetiredTick {
+  key: string;
+  phase: string;
+  /** What it said when it was ticked, if that was recorded. */
+  text?: string;
+}
+
+/**
+ * Ticks that no longer count, because the item was reworded or removed.
+ *
+ * They are left out of every total (a tick must not claim work on something that now says
+ * something else), so they are listed instead of just disappearing.
+ */
+export function retiredTicks(
+  state: ProgressState,
+  counts: Record<string, PhaseCounts>,
+): RetiredTick[] {
+  const parts = new Set(Object.values(counts).flatMap((phase) => phase.parts));
+  const criteria = new Set(
+    Object.entries(counts).flatMap(([slug, phase]) =>
+      Array.from({ length: phase.criteria }, (_, i) => criterionKey(slug, i)),
+    ),
+  );
+  const ticked = (record: Record<string, boolean>, current: Set<string>): string[] =>
+    Object.keys(record).filter((key) => record[key] && !current.has(key));
+
+  return [...ticked(state.parts, parts), ...ticked(state.criteria, criteria)].map((key) => ({
+    key,
+    phase: key.split(/[/.]/)[0] ?? "",
+    text: state.wording[key],
+  }));
 }
 
 /**

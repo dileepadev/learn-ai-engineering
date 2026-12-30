@@ -14,7 +14,10 @@
 
 export const EDITION = "2026";
 
-/** The last day of the edition, inclusive, as a local calendar date. */
+/**
+ * The date the edition is built to be finished by, inclusive, as a local calendar date. The
+ * planner's default until it passes; learners can set their own at any time.
+ */
 export const EDITION_DEADLINE = "2026-12-31";
 
 /** The release that follows this one. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { setPart, setParts } from "../lib/progress.ts";
+import { rememberWording, setPart, setParts, type Tick } from "../lib/progress.ts";
 import { useHydrated, useProgress } from "../lib/useProgress.ts";
 
 export interface PartRef {
@@ -12,9 +12,12 @@ export interface PartRef {
 interface SectionMount {
   section: string;
   title: string;
-  keys: string[];
+  ticks: Tick[];
   element: HTMLElement;
 }
+
+/** An item's wording, which the loader put on its checkbox as the accessible name. */
+const wordingOf = (box: HTMLInputElement | undefined): string => box?.getAttribute("aria-label") ?? "";
 
 /**
  * Brings a phase page's inline part checkboxes to life.
@@ -45,7 +48,7 @@ export function PartsTracker({ parts }: { parts: PartRef[] }) {
     const onChange = (event: Event): void => {
       const box = event.currentTarget as HTMLInputElement;
       const key = box.dataset.part;
-      if (key) setPart(key, box.checked);
+      if (key) setPart(key, box.checked, wordingOf(box));
     };
     for (const box of found) {
       box.disabled = false;
@@ -60,6 +63,7 @@ export function PartsTracker({ parts }: { parts: PartRef[] }) {
       bySection.set(part.section, group);
     }
 
+    const boxByKey = new Map(found.map((box) => [box.dataset.part ?? "", box]));
     const mounts: SectionMount[] = [];
     for (const [section, group] of bySection) {
       const firstBox = found.find((box) => box.dataset.section === section);
@@ -71,7 +75,7 @@ export function PartsTracker({ parts }: { parts: PartRef[] }) {
       mounts.push({
         section,
         title: group[0]!.sectionTitle,
-        keys: group.map((part) => part.key),
+        ticks: group.map((part) => ({ key: part.key, text: wordingOf(boxByKey.get(part.key)) })),
         element,
       });
     }
@@ -91,6 +95,8 @@ export function PartsTracker({ parts }: { parts: PartRef[] }) {
   // The store is the source of truth; the DOM boxes only mirror it.
   useEffect(() => {
     for (const box of boxes) box.checked = Boolean(state.parts[box.dataset.part ?? ""]);
+    // Ticks from before wording was kept get it now, while the item is known to be unchanged.
+    rememberWording(Object.fromEntries(boxes.map((box) => [box.dataset.part ?? "", wordingOf(box)])));
   }, [boxes, state]);
 
   if (!hydrated) return null;
@@ -99,7 +105,7 @@ export function PartsTracker({ parts }: { parts: PartRef[] }) {
     <>
       {sections.map((mount) =>
         createPortal(
-          <SectionControl title={mount.title} keys={mount.keys} ticked={state.parts} />,
+          <SectionControl title={mount.title} ticks={mount.ticks} ticked={state.parts} />,
           mount.element,
           mount.section,
         ),
@@ -120,24 +126,24 @@ function headingFor(box: HTMLElement): HTMLElement | null {
 
 function SectionControl({
   title,
-  keys,
+  ticks,
   ticked,
 }: {
   title: string;
-  keys: string[];
+  ticks: Tick[];
   ticked: Record<string, boolean>;
 }) {
-  const done = keys.filter((key) => ticked[key]).length;
-  const complete = done === keys.length;
+  const done = ticks.filter(({ key }) => ticked[key]).length;
+  const complete = done === ticks.length;
 
   return (
     <div className="-mt-2 flex items-center gap-3 text-xs text-muted">
       <span className="tabular-nums">
-        {done}/{keys.length} done
+        {done}/{ticks.length} done
       </span>
       <button
         type="button"
-        onClick={() => setParts(keys, !complete)}
+        onClick={() => setParts(ticks, !complete)}
         className="rounded-md border border-line px-2 py-0.5 font-medium transition-colors hover:border-line-strong hover:text-ink"
         aria-label={`${complete ? "Clear every part in" : "Mark every part done in"} ${title}`}
       >

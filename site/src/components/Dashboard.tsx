@@ -5,6 +5,7 @@ import { SprintPanel } from "./SprintPanel.tsx";
 import { EDITION } from "../lib/edition.ts";
 import { emit, OPEN_SEARCH } from "../lib/events.ts";
 import {
+  currentPhase,
   describeBreakdown,
   nextUp,
   overallProgress,
@@ -78,16 +79,12 @@ export function Dashboard({ phases }: DashboardProps) {
 
   const counts = Object.fromEntries(phases.map((phase) => [phase.slug, phase.counts]));
   const overall = overallProgress(state, counts);
-  const next = nextUp(
-    state,
-    phases.map((phase) => phase.slug),
-    counts,
-  );
+  const slugs = phases.map((phase) => phase.slug);
+  const next = nextUp(state, slugs, counts);
 
   const started = overall.done > 0;
-  const currentPhase = phases.find(
-    (phase) => phaseProgress(phase.slug, phase.counts, state).status !== "complete",
-  )?.slug;
+  // Where the learner last worked, not the first gap: phases can be done in any order.
+  const current = currentPhase(state, slugs, counts);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -95,7 +92,7 @@ export function Dashboard({ phases }: DashboardProps) {
       <section className="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-accent">
-            {EDITION} edition · finish by 31 December
+            {EDITION} edition · work in any order, at your own pace
           </p>
           <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">
             Learn AI engineering by building
@@ -239,34 +236,34 @@ export function Dashboard({ phases }: DashboardProps) {
       <section id="roadmap" className="mt-16 scroll-mt-20">
         <h2 className="text-xl font-semibold tracking-tight">The roadmap</h2>
         <p className="mt-1 text-sm text-muted">
-          Every phase tracks its parts and exit criteria; Phase 1 also counts its drills.
+          The order is a recommendation. Start anywhere: every phase tracks its own parts and
+          exit criteria, and Phase 1 also counts its drills.
         </p>
 
         <ul className="mt-5 grid gap-4 md:grid-cols-2">
           {phases.map((phase) => {
             const progress = phaseProgress(phase.slug, phase.counts, state);
-            // The phase you are in is the first one not yet finished. Marking it saves
-            // reading eight status pills to find your place.
-            const current = hydrated && phase.slug === currentPhase;
+            // Marking the phase you are in saves reading eight status pills to find it.
+            const isCurrent = hydrated && phase.slug === current;
             return (
               <li key={phase.slug}>
                 <a
                   href={href(`/phases/${phase.slug}`)}
-                  aria-current={current ? "step" : undefined}
+                  aria-current={isCurrent ? "step" : undefined}
                   className={`card-interactive flex h-full flex-col rounded-xl border bg-raised p-5 ${
-                    current ? "border-accent/50 ring-1 ring-accent/20" : "border-line"
+                    isCurrent ? "border-accent/50 ring-1 ring-accent/20" : "border-line"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={`grid size-9 shrink-0 place-items-center rounded-lg font-mono text-sm font-semibold ${
-                        current ? "bg-accent text-accent-ink" : "bg-sunken text-muted"
+                        isCurrent ? "bg-accent text-accent-ink" : "bg-sunken text-muted"
                       }`}
                     >
                       {phase.number}
                     </span>
                     <h3 className="flex-1 font-semibold leading-tight">{phase.title}</h3>
-                    {current ? (
+                    {isCurrent ? (
                       <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                         You are here
                       </span>

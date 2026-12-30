@@ -53,6 +53,9 @@
   --accent-hover: oklch(0.48 0.19 255);
   --accent-soft: oklch(0.95 0.03 255);
   --accent-text: oklch(1 0 0);
+  /* Errors and destructive actions. Dark enough on light, light enough on dark, to be text. */
+  --danger: oklch(0.52 0.2 27);
+  --danger-text: oklch(1 0 0);
   --shadow: 0 1px 2px oklch(0.2 0.02 260 / 0.06), 0 4px 16px oklch(0.2 0.02 260 / 0.06);
 
   /* Editor syntax colours. Defined as variables so CodeMirror follows the theme toggle
@@ -84,6 +87,8 @@
   --accent-hover: oklch(0.79 0.13 250);
   --accent-soft: oklch(0.27 0.06 255);
   --accent-text: oklch(0.16 0.02 255);
+  --danger: oklch(0.72 0.17 25);
+  --danger-text: oklch(0.16 0.03 25);
   --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 20px oklch(0 0 0 / 0.28);
 
   --cm-keyword: oklch(0.76 0.15 305);
@@ -110,6 +115,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-text);
 }
 
 @layer base {

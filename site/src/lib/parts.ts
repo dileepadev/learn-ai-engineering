@@ -15,13 +15,17 @@
  *  2. **Sections can opt out.** `<!-- track: off -->` after a heading excludes the rest of
  *     that section. Phase 8's "Alternatives" uses it: those bullets are three options to pick
  *     from, and ticking all three would be a lie.
- *  3. **Keys are hashed from the text, not counted by position.** A part's key is
- *     `<phase>/<section>/<hash of its wording>`. Inserting a bullet above it changes
- *     nothing; rewording it *retires* the old tick instead of quietly attaching it to
- *     whatever moved into its slot. That is the same trade `exerciseKey` makes for drills:
- *     losing a tick you can re-tick in a second is far better than a tick claiming work you
- *     never did. (Exit criteria predate this and are keyed by position — see
- *     `criterionKey` — which is why the docs only ever *append* criteria.)
+ *  3. **Keys are hashed from the words, not counted by position.** A part's key is
+ *     `<phase>/<section>/<hash of its words>`. Inserting a bullet above it changes
+ *     nothing, and neither does punctuation: only letters and digits are hashed, so a
+ *     swapped dash or an added comma keeps every tick. Rewording it *retires* the old tick
+ *     instead of quietly attaching it to whatever moved into its slot. That is the same
+ *     trade `exerciseKey` makes for drills: losing a tick you can re-tick in a second is far
+ *     better than a tick claiming work you never did. The store remembers the wording of
+ *     every tick (`ProgressState.wording`), so a retired one can be shown by name on the
+ *     progress page rather than vanishing from the counts. (Exit criteria predate this and
+ *     are keyed by position, see `criterionKey`, which is why the docs only ever *append*
+ *     criteria.)
  *
  * This runs at build time, inside the content loader, after the exit criteria have been
  * hoisted out — so the only task items left in the prose are the ones made here.
@@ -34,6 +38,12 @@ export interface Part {
   section: string;
   /** The enclosing heading's text, for the section control's label. */
   sectionTitle: string;
+  /**
+   * Which H2/H3 the section is, counting from 0 in document order; -1 before the first.
+   * The loader uses it to look up the id the renderer gave that heading, so navigation can
+   * link straight to a section without guessing how the renderer builds ids.
+   */
+  headingIndex: number;
   /** The item as plain text — the checkbox's accessible name. */
   text: string;
 }
@@ -42,7 +52,7 @@ export interface Part {
 const LIST_ITEM = /^([-*+]|\d+[.)])(\s+)(?!\[[ xX]\]\s)(\S.*)$/;
 const HEADING = /^(#{2,3})\s+(.+?)\s*#*\s*$/;
 const FENCE = /^\s*(```|~~~)/;
-/** `<!-- track: off -->`, optionally followed by a reason: `<!-- track: off — options -->`. */
+/** `<!-- track: off -->`, optionally followed by a reason: `<!-- track: off, options -->`. */
 const TRACK_OFF = /^\s*<!--\s*track:\s*off\b.*-->\s*$/i;
 
 /**
@@ -95,6 +105,41 @@ export function hashText(text: string): string {
 }
 
 /**
+ * The words of an item and nothing else: lowercase letters and digits, single-spaced.
+ *
+ * This is what keys are hashed from. Up to v1.0.0-beta.1 the hash covered punctuation too,
+ * so replacing a dash with a comma across the docs would have retired most ticks.
+ */
+export function wordsOf(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** `<phase>/<section>/<hash>`: the key for an item, before any `-2` repeat suffix. */
+export function partKey(phaseSlug: string, section: string, text: string): string {
+  return `${phaseSlug}/${section}/${hashText(wordsOf(text))}`;
+}
+
+/**
+ * The key an older save's tick should move to.
+ *
+ * Phase, section, and repeat suffix are carried over; only the hash is recomputed from the
+ * wording. `slugify` already ignored punctuation, so section names never moved.
+ *
+ * @param oldKey - A key written by v1.0.0-beta.1, e.g. `04-rag/resources/1ccehns-2`.
+ * @param text - The item's wording in that release (see `data/beta1-parts.json`).
+ */
+export function upgradePartKey(oldKey: string, text: string): string {
+  const [phase = "", section = "", tail = ""] = oldKey.split("/");
+  const repeat = /-\d+$/.exec(tail)?.[0] ?? "";
+  return `${partKey(phase, section, text)}${repeat}`;
+}
+
+/**
  * Find the parts in a phase doc and turn each into a GFM task item.
  *
  * @param markdown - The doc body, with the title, meta lines, and exit criteria already
@@ -114,6 +159,7 @@ export function extractParts(
   let h2 = "";
   let h3 = "";
   let sectionTitle = "";
+  let headingIndex = -1;
   let tracked = true;
 
   const lines = markdown.split("\n").map((line) => {
@@ -133,6 +179,7 @@ export function extractParts(
         h3 = slugify(title);
       }
       sectionTitle = title;
+      headingIndex += 1;
       // A new heading starts a new section, so an opt-out never leaks past its own.
       tracked = true;
       return line;
@@ -149,7 +196,7 @@ export function extractParts(
     const [, marker, gap, content] = item;
     const text = plainText(content!);
     const section = h3 ? `${h2}.${h3}` : h2 || "intro";
-    const base = `${phaseSlug}/${section}/${hashText(text.toLowerCase())}`;
+    const base = partKey(phaseSlug, section, text);
     const seen = (occurrences.get(base) ?? 0) + 1;
     occurrences.set(base, seen);
 
@@ -157,6 +204,7 @@ export function extractParts(
       key: seen === 1 ? base : `${base}-${seen}`,
       section,
       sectionTitle: sectionTitle || "Introduction",
+      headingIndex,
       text,
     });
     return `${marker}${gap}[ ] ${content}`;

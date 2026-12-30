@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, effortHours, planSprint, toLocalDate, type PhaseLoad } from "./sprint.ts";
+import { addDays, daysBetween, effortHours, planDeadline, planSprint, toLocalDate, type PhaseLoad } from "./sprint.ts";
 
 const phase = (slug: string, effort: number, doneFraction = 0): PhaseLoad => ({
   slug,
@@ -30,6 +30,37 @@ describe("effortHours", () => {
   it("falls back rather than failing on a reworded line", () => {
     expect(effortHours(undefined)).toBe(30);
     expect(effortHours("as long as it takes", 12)).toBe(12);
+  });
+});
+
+describe("planDeadline", () => {
+  const edition = "2026-12-31";
+  const deadline = (input: Partial<Parameters<typeof planDeadline>[0]>) =>
+    planDeadline({
+      finishBy: null,
+      editionDeadline: edition,
+      today: "2026-10-01",
+      hoursLeft: 248,
+      maxHoursPerWeek: 112,
+      ...input,
+    });
+
+  it("uses the edition's date up to and including the day itself", () => {
+    expect(deadline({ today: "2026-10-01" })).toBe(edition);
+    expect(deadline({ today: "2026-12-31", hoursLeft: 5 })).toBe(edition);
+  });
+
+  it("asks for a date once the edition's has passed", () => {
+    expect(deadline({ today: "2027-01-01", hoursLeft: 5 })).toBeNull();
+  });
+
+  it("asks for a date when a newcomer arrives too late to make the edition's", () => {
+    expect(deadline({ today: "2026-12-31" })).toBeNull();
+  });
+
+  it("prefers the learner's own date, even a passed one", () => {
+    expect(deadline({ finishBy: "2027-06-30", today: "2027-01-01" })).toBe("2027-06-30");
+    expect(deadline({ finishBy: "2026-12-01", today: "2026-12-30" })).toBe("2026-12-01");
   });
 });
 
@@ -92,6 +123,36 @@ describe("planSprint", () => {
     });
     expect(plan).toMatchObject({ daysLeft: 0, hoursPerWeekNeeded: null, pace: "over" });
     expect(plan.phases[0]?.finishBy).toBeNull();
+  });
+
+  it("schedules the phase being worked on first, then the rest in roadmap order", () => {
+    const plan = planSprint({
+      ...base,
+      phases: [phase("a", 10), phase("b", 10), phase("c", 10)],
+      hoursPerWeek: null,
+      current: "c",
+    });
+    expect(plan.phases.map((p) => p.state)).toEqual(["upcoming", "upcoming", "current"]);
+    const [a, b, c] = plan.phases.map((p) => p.finishBy!);
+    expect([c, a, b]).toEqual([c, a, b].sort());
+    expect(b).toBe("2026-12-31");
+  });
+
+  it("still projects a finish when there is no date to plan towards", () => {
+    const plan = planSprint({
+      today: "2027-01-01",
+      deadline: null,
+      phases: [phase("a", 10), phase("b", 10)],
+      hoursPerWeek: 10,
+    });
+    expect(plan).toMatchObject({
+      pace: "no-date",
+      hoursLeft: 20,
+      hoursPerWeekNeeded: null,
+      projectedFinish: "2027-01-14",
+      daysToSpare: null,
+    });
+    expect(plan.phases[0]).toMatchObject({ state: "current", finishBy: null, hoursLeft: 10 });
   });
 
   it("treats nonsense progress as zero rather than producing NaN dates", () => {

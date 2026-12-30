@@ -60,7 +60,7 @@ const phases = phaseEntries
     title: entry.data.title,
     slug: entry.id,
     focus: entry.data.goal ?? "",
-    builds: (entry.data.youBuild ?? "").replaceAll("`", ""),
+    builds: entry.data.youBuild ?? "",
   }));
 
 const stackCategories = [

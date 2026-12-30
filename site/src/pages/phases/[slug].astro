@@ -8,6 +8,7 @@ import { PartsTracker } from "../../components/PartsTracker.tsx";
 import { Pager, type PagerLink } from "../../components/Pager.tsx";
 import type { TocItem } from "../../components/OnThisPage.tsx";
 import { PHASE_WITH_LESSONS } from "../../lib/curriculum.ts";
+import { loadPhases } from "../../lib/phaseList.ts";
 
 export async function getStaticPaths() {
   const phases = (await getCollection("phases")).sort((a, b) => a.id.localeCompare(b.id));
@@ -20,10 +21,7 @@ export async function getStaticPaths() {
 const { phase, previous, next } = Astro.props;
 const { Content, headings } = await render(phase);
 const hasLessons = phase.id === PHASE_WITH_LESSONS;
-const counts = {
-  criteria: phase.data.exitCriteria.length,
-  parts: phase.data.parts.map((part) => part.key),
-};
+const meta = (await loadPhases()).find((candidate) => candidate.slug === phase.id)!;
 // The island only needs what it pairs boxes with — not the text, which is in the HTML.
 const partRefs = phase.data.parts.map(({ key, section, sectionTitle }) => ({
   key,
@@ -56,7 +54,7 @@ const pagerLink = (entry: typeof previous): PagerLink | undefined =>
     goal={phase.data.goal}
     youBuild={phase.data.youBuild}
     effort={phase.data.effort}
-    counts={counts}
+    counts={meta.counts}
   />
 
   {hasLessons && <PartATopicList client:load />}

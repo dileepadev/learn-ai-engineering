@@ -15,6 +15,8 @@ const part = z.object({
   key: z.string(),
   section: z.string(),
   sectionTitle: z.string(),
+  /** The section heading's id on the rendered page. */
+  anchor: z.string(),
   text: z.string(),
 });
 
