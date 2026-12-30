@@ -1,8 +1,10 @@
 # Phase 5 — Agents & Agentic Workflows
 
-**Goal:** Build agents three ways — a raw loop, a framework (LangGraph), and an MCP server — and develop judgment about when agency is warranted at all.
-**You build:** All three, sharing one set of tools.
-**Effort:** ~25–40 hours.
+- **Goal:** Build agents three ways — a raw loop, a framework (LangGraph), and an MCP server — and develop judgment about when agency is warranted at all.
+- **You build:** All three, sharing one set of tools.
+- **Effort:** ~25–40 hours.
+- **Free path:** LangGraph and the MCP SDKs are open source, and Ollama or the Gemini API's free tier can drive the loop. Small local models choose tools less reliably and free tiers limit how fast you can call, so expect slower, messier runs.
+- **Paid cost:** $1 to $25. 100 agent runs of 10 turns (about 100,000 tokens in and 3,000 out per run) cost about $1 on Haiku 5.5 or $23 on Sonnet 5.6, and prompt caching lowers both. Prices as of December 2026.
 
 ## Why this phase exists
 

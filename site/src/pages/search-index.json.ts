@@ -56,7 +56,7 @@ export const GET: APIRoute = async () => {
       href: href(route),
       kind: "phase",
       context: `Phase ${Number(phase.data.number)}`,
-      text: [phase.data.goal, phase.data.youBuild].filter(Boolean).join(" "),
+      text: [phase.data.goal, phase.data.youBuild, phase.data.freePath].filter(Boolean).join(" "),
     });
     for (const heading of await headingsOf(phase, [2])) {
       entries.push({ title: heading.text, href: href(`${route}#${heading.slug}`), kind: "section", context: where });

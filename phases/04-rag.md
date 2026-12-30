@@ -1,8 +1,10 @@
 # Phase 4 — RAG: Embeddings, Vector Search, Retrieval
 
-**Goal:** Build retrieval-augmented generation properly — embeddings, chunking, hybrid search, reranking, citations — and know how to measure whether retrieval is actually working.
-**You build:** `docs-chat`, a grounded Q&A system over a real corpus, with a retrieval eval set.
-**Effort:** ~25–40 hours.
+- **Goal:** Build retrieval-augmented generation properly — embeddings, chunking, hybrid search, reranking, citations — and know how to measure whether retrieval is actually working.
+- **You build:** `docs-chat`, a grounded Q&A system over a real corpus, with a retrieval eval set.
+- **Effort:** ~25–40 hours.
+- **Free path:** pgvector in Docker, embeddings and reranking on your machine with sentence-transformers, and answers from Ollama or the Gemini API's free tier. Cohere's free trial key covers 1,000 calls a month, reranking included.
+- **Paid cost:** $1 to $8. Embedding a corpus of 1,000 pages costs a few cents. 500 questions of 5,000 tokens in and 500 out cost about $0.40 on Haiku 5.5 or $7.50 on Sonnet 5.6. Prices as of December 2026.
 
 ## Why this phase exists
 

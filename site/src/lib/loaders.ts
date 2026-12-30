@@ -27,13 +27,16 @@ import { annotateCheckboxes, extractParts, plainText, type Part } from "./parts.
 const SITE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = resolve(SITE_ROOT, "..");
 
+/** The header lines a phase doc opens with, in the order the page shows them. */
+const META_LABELS = ["Goal", "You build", "Effort", "Free path", "Paid cost"] as const;
+
 /**
  * One of a phase doc's header lines, as plain text: it is shown in the page header and in
  * search, neither of which renders markdown, so `code` marks would appear as backticks.
  *
- * `- **Goal:** ...` (phase 1) and `**Goal:** ...` (phases 2-8) are both in use.
+ * Written as `- **Goal:** ...`; the bullet is optional.
  */
-function extractMeta(markdown: string, label: string): string | undefined {
+function extractMeta(markdown: string, label: (typeof META_LABELS)[number]): string | undefined {
   const pattern = new RegExp(`^\\s*(?:-\\s*)?\\*\\*${label}:\\*\\*\\s*(.+)$`, "im");
   const line = pattern.exec(markdown)?.[1];
   return line === undefined ? undefined : plainText(line);
@@ -42,7 +45,7 @@ function extractMeta(markdown: string, label: string): string | undefined {
 /** Remove the meta lines once they have been hoisted into the page header. */
 function stripMeta(markdown: string): string {
   return markdown
-    .replace(/^\s*(?:-\s*)?\*\*(?:Goal|You build|Effort):\*\*\s*.+$/gim, "")
+    .replace(new RegExp(`^\\s*(?:-\\s*)?\\*\\*(?:${META_LABELS.join("|")}):\\*\\*\\s*.+$`, "gim"), "")
     .replace(/^\n{2,}/, "");
 }
 
@@ -178,6 +181,8 @@ export function curriculumLoader(options: MarkdownLoaderOptions): Loader {
             goal: extractMeta(raw, "Goal"),
             youBuild: extractMeta(raw, "You build"),
             effort: extractMeta(raw, "Effort"),
+            freePath: extractMeta(raw, "Free path"),
+            paidCost: extractMeta(raw, "Paid cost"),
             exitCriteria: criteria,
             exitCriteriaHeading: criteriaHeading,
             parts: parts.map((part) => ({ ...part, anchor: anchorOf(part) })),

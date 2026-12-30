@@ -1,7 +1,9 @@
 # Phase 8 — Capstone: A Real AI Product, End to End
 
-**Goal:** Prove the whole stack by shipping one complete product: designed, built, evaluated, deployed, observable, documented — the artifact that anchors your portfolio and your next interview.
-**Effort:** 40+ hours. Scope it like a product, cut like an engineer.
+- **Goal:** Prove the whole stack by shipping one complete product: designed, built, evaluated, deployed, observable, documented — the artifact that anchors your portfolio and your next interview.
+- **Effort:** 40+ hours. Scope it like a product, cut like an engineer.
+- **Free path:** Azure Container Apps and Cloud Run each include a free monthly amount that a quiet app can fit inside, and Supabase's free plan includes 500 MB of Postgres with pgvector, paused after a week without use.
+- **Paid cost:** $10 to $30 a month while it is live: $5 to $10 for hosting, about $4.50 for 10 questions a day on Sonnet 5.6, and about $1.35 for each eval run in CI. Prices as of December 2026.
 
 ## What qualifies as a capstone
 

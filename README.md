@@ -67,9 +67,9 @@ Phase 1 runs ~30–50 hours if Python is new (a fraction as a refresher), phases
 
 ## Before you start
 
-- **Keys & spend caps:** set a hard monthly limit on your Anthropic key *before* writing code; $10–20/month covers Phases 1–5. Keys live in environment variables, never in code or git.
-- **Budget:** roughly $50–150 of API spend for the whole roadmap, plus ~$10–30 of rented GPU time in Phase 7.
-- **Hardware:** an ordinary laptop. No GPU needed; Phase 7's vLLM leg rents one by the hour.
+- **Free or paid:** every phase doc opens with a **Free path** and a **Paid cost**, with the assumptions behind each figure. Paying as you go adds up to roughly $30 to $110 for Phases 1 to 7, then $10 to $30 a month while the capstone is live. Prices were checked in December 2026.
+- **Keys and spend caps:** set a hard monthly limit on your API key *before* writing code; $20 a month is enough for Phases 1 to 5. Keys live in environment variables, never in code or git.
+- **Hardware:** an ordinary laptop. No GPU needed; Phase 7's vLLM leg rents one by the hour, and Modal's free monthly credit covers it.
 - **Installs:** uv, Docker, git, and an editor with pyright. Postgres arrives in Phase 4, in Docker.
 - **Rhythm:** short, frequent sessions. Start each phase's project a third of the way through the reading, before it feels like you're "ready."
 

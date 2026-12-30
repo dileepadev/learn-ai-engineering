@@ -12,15 +12,17 @@ interface PhaseHeaderProps {
   goal?: string;
   youBuild?: string;
   effort?: string;
+  freePath: string;
+  paidCost: string;
   counts: PhaseCounts;
 }
 
 /**
  * The masthead of a phase page.
  *
- * The goal / you-build / effort lines are hoisted out of the markdown by the loader and
- * shown as structured facts rather than a bulleted paragraph — they are the three things
- * you want before deciding whether to start a phase.
+ * The header lines (goal, what you build, effort, free path, paid cost) are hoisted out of
+ * the markdown by the loader and shown as structured facts: they are what you want to know
+ * before deciding whether to start a phase.
  */
 export function PhaseHeader({
   slug,
@@ -29,12 +31,21 @@ export function PhaseHeader({
   goal,
   youBuild,
   effort,
+  freePath,
+  paidCost,
   counts,
 }: PhaseHeaderProps) {
   const state = useProgress();
   const hydrated = useHydrated();
   const progress = phaseProgress(slug, counts, state);
   const sections = sectionProgress(counts, state);
+  const facts: [label: string, text: string | undefined][] = [
+    ["Goal", goal],
+    ["You build", youBuild],
+    ["Effort", effort],
+    ["Free path", freePath],
+    ["Paid cost", paidCost],
+  ];
 
   return (
     <header>
@@ -50,24 +61,14 @@ export function PhaseHeader({
       <h1 className="mt-1.5 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
 
       <dl className="mt-6 space-y-3 rounded-xl border border-line bg-raised p-5 text-base">
-        {goal ? (
-          <div className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-            <dt className="w-24 shrink-0 font-medium text-faint">Goal</dt>
-            <dd className="leading-relaxed text-muted">{goal}</dd>
-          </div>
-        ) : null}
-        {youBuild ? (
-          <div className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-            <dt className="w-24 shrink-0 font-medium text-faint">You build</dt>
-            <dd className="leading-relaxed text-muted">{youBuild}</dd>
-          </div>
-        ) : null}
-        {effort ? (
-          <div className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-            <dt className="w-24 shrink-0 font-medium text-faint">Effort</dt>
-            <dd className="leading-relaxed text-muted">{effort}</dd>
-          </div>
-        ) : null}
+        {facts.map(([label, text]) =>
+          text ? (
+            <div key={label} className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+              <dt className="w-24 shrink-0 font-medium text-faint">{label}</dt>
+              <dd className="leading-relaxed text-muted">{text}</dd>
+            </div>
+          ) : null,
+        )}
       </dl>
 
       {hydrated && progress.total > 0 ? (

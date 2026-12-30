@@ -1,8 +1,10 @@
 # Phase 7 — Production: Architecture, Deployment & Scaling
 
-**Goal:** Ship and operate AI systems: gateway patterns, caching, queues, self-hosted model serving, deployment, security, and cost engineering.
-**You build:** `docs-chat`, deployed for real — gateway, background ingestion, dashboards, load-tested, budget-alarmed.
-**Effort:** ~25–40 hours.
+- **Goal:** Ship and operate AI systems: gateway patterns, caching, queues, self-hosted model serving, deployment, security, and cost engineering.
+- **You build:** `docs-chat`, deployed for real — gateway, background ingestion, dashboards, load-tested, budget-alarmed.
+- **Effort:** ~25–40 hours.
+- **Free path:** New cloud accounts come with credit: $200 for 30 days on Azure, $100 to $200 on AWS, $300 on Google Cloud. Modal's free $30 a month is about 40 hours of an L4 GPU, enough for the vLLM step.
+- **Paid cost:** $5 to $40 a month while it runs: $5 to $10 for small machines, the rest for model calls and load tests. Managed search is the trap: Azure's Basic tier uses about a third of that $200 credit in 30 days, so delete it when the cloud leg is done. Prices as of December 2026.
 
 ## Why this phase exists
 
