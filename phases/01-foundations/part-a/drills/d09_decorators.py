@@ -1,9 +1,9 @@
-"""Topic 09 — Decorators & context managers.
+"""Topic 09, Decorators & context managers.
 
 Read `lessons/09-decorators-and-context-managers.md` first.
 
 Exercises 9.4 to 9.6 are already decorated with `@contextmanager` and annotated
-as generators — that is the correct shape, so leave the signature alone and
+as generators; that is the correct shape, so leave the signature alone and
 write the body: setup, `yield`, teardown.
 
     uv run pytest phases/01-foundations/part-a/tests/test_09_decorators.py
@@ -41,7 +41,7 @@ def logged(fn: Callable[..., str]) -> Callable[..., str]:
 def default_on_error(default: str) -> Callable[[Callable[..., str]], Callable[..., str]]:
     """Build a decorator that swallows ValueError and returns `default`.
 
-    Exercise 9.2 — a decorator FACTORY, the `@app.get("/health")` shape. Note
+    Exercise 9.2: a decorator FACTORY, the `@app.get("/health")` shape. Note
     the return type: this function returns a decorator, which then returns the
     wrapper. Three levels, and the middle one is the decorator proper.
 
@@ -64,7 +64,7 @@ def default_on_error(default: str) -> Callable[[Callable[..., str]], Callable[..
 def memoized(fn: Callable[[str], str]) -> Callable[[str], str]:
     """Cache results by argument so `fn` runs at most once per input.
 
-    Exercise 9.3. A single-argument cache — the idea behind
+    Exercise 9.3. A single-argument cache, the idea behind
     `functools.lru_cache` and, later, prompt caching. Write the dict yourself
     rather than delegating; the point is to see the mechanism.
 
@@ -89,7 +89,7 @@ def collecting() -> Generator[list[str], None, None]:
         with collecting() as items:
             items.append("a")
 
-    Create an empty list, yield it, then append the string "closed" to it —
+    Create an empty list, yield it, then append the string "closed" to it,
     that is how the test observes that teardown ran.
 
     Yields:
@@ -105,7 +105,7 @@ def guarded(events: list[str]) -> Generator[None, None, None]:
     Exercise 9.5. Append "enter" before the body runs and "exit" after it,
     yielding None in between.
 
-    The teardown must run when the `with` body raises — and the exception must
+    The teardown must run when the `with` body raises, and the exception must
     still propagate. An exception in the body is thrown back INTO this
     generator at the `yield`, so a plain `yield` followed by the teardown will
     never reach the teardown. The lesson names the construct that fixes it.
@@ -125,7 +125,7 @@ def suppressing(events: list[str]) -> Generator[None, None, None]:
 
     Exercise 9.6. Append "enter" on entry and "exit" on exit, as in 9.5. But
     when the body raises ValueError, catch it around the `yield` and do NOT
-    re-raise — the `with` statement then completes normally.
+    re-raise; the `with` statement then completes normally.
 
     This is how `contextlib.suppress` works. Any other exception type must
     still propagate, and "exit" must be recorded either way.

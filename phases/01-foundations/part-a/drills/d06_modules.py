@@ -1,4 +1,4 @@
-"""Topic 06 — Modules & structure.
+"""Topic 06, Modules & structure.
 
 Read `lessons/06-modules-and-structure.md` first.
 
@@ -23,7 +23,7 @@ def parse_entry_point(spec: str) -> tuple[str, str]:
         "wrangle.cli:main"  ->  ("wrangle.cli", "main")
 
     Reject anything that is not exactly one module path, one colon, and one
-    object name — including "wrangle.cli" (no colon), "a:b:c" (two colons),
+    object name, including "wrangle.cli" (no colon), "a:b:c" (two colons),
     and ":main" or "wrangle.cli:" (an empty half).
 
     Args:
@@ -43,7 +43,7 @@ def import_object(spec: str) -> object:
 
     Build on `parse_entry_point`, then use `importlib.import_module` and
     `getattr`. `import_object("json:loads")` must return the real
-    `json.loads` function — the same object, not a copy or a wrapper.
+    `json.loads` function: the same object, not a copy or a wrapper.
 
     This is what an installed console script does, and what a Phase 5 agent
     does when the model names a tool.
@@ -82,7 +82,7 @@ def script_mode(module_name: str) -> str:
     """Report whether a module was run directly or imported.
 
     Callers pass their own `__name__`. Python sets that to "__main__" for the
-    file being executed and to the module's real dotted name otherwise — which
+    file being executed and to the module's real dotted name otherwise, which
     is the entire mechanism behind `if __name__ == "__main__":`.
 
     Args:
@@ -100,7 +100,7 @@ def module_names_in_package(package: ModuleType) -> list[str]:
     Use `pkgutil.iter_modules` against the package's `__path__`. Return bare
     names ("clean", "models"), not dotted paths, sorted alphabetically.
 
-    A module passed instead of a package has no `__path__` — that is a caller
+    A module passed instead of a package has no `__path__`; that is a caller
     error, not an empty result.
 
     Args:

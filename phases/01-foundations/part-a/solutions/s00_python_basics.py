@@ -1,4 +1,4 @@
-"""Topic 00 — Python basics: reference solutions."""
+"""Topic 00, Python basics: reference solutions."""
 
 from __future__ import annotations
 

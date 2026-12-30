@@ -1,4 +1,4 @@
-"""Topic 07 — Just enough OOP.
+"""Topic 07, Just enough OOP.
 
 Read `lessons/07-oop-just-enough.md` first.
 
@@ -28,7 +28,7 @@ class Usage:
     with them. That difference is the whole point of @property.
     """
 
-    # Exercise 7.1 — replace this line with the fields, property, and method.
+    # Exercise 7.1: replace this line with the fields, property, and method.
     _: int = 0
 
 
@@ -40,11 +40,11 @@ class ModelRef:
     property returning "provider/name", e.g. "anthropic/claude-sonnet-5".
 
     Frozen means instances are immutable AND hashable, so they work as dict
-    keys and set members — the test relies on that. Assigning to a field after
+    keys and set members; the test relies on that. Assigning to a field after
     construction must raise.
     """
 
-    # Exercise 7.2 — replace this line.
+    # Exercise 7.2: replace this line.
     _: int = 0
 
 
@@ -56,7 +56,7 @@ class Conversation:
       - `title: str`
       - `messages: list[str]`, defaulting to an empty list
 
-    The default is the trap. `messages: list[str] = []` will not even compile —
+    The default is the trap. `messages: list[str] = []` will not even compile:
     dataclasses reject it at class-definition time. Use the tool the lesson
     names instead, so each Conversation gets its OWN list.
 
@@ -67,7 +67,7 @@ class Conversation:
     Also add an `add(self, message: str) -> None` method that appends.
     """
 
-    # Exercise 7.3 — replace this line.
+    # Exercise 7.3: replace this line.
     _: int = 0
 
 
@@ -75,7 +75,7 @@ class Tokenizer(Protocol):
     """The shape of anything that can count tokens in text.
 
     Given to you as the example. Note that it inherits from Protocol and its
-    method body is `...` — there is nothing to implement here. Implementers do
+    method body is `...`: there is nothing to implement here. Implementers do
     NOT import or subclass this; they just happen to match.
     """
 
@@ -87,7 +87,7 @@ class Tokenizer(Protocol):
 class WordTokenizer:
     """A real tokenizer: one token per whitespace-separated word.
 
-    Exercise 7.4. Implement `count`. Do not inherit from Tokenizer — the point
+    Exercise 7.4. Implement `count`. Do not inherit from Tokenizer; the point
     of a Protocol is that you do not have to. The test asserts this class
     satisfies the Protocol anyway.
     """
@@ -123,7 +123,7 @@ def estimate_cost(text: str, tokenizer: Tokenizer, usd_per_million: float) -> fl
 
     Exercise 7.6. Note the parameter type: `Tokenizer`, the Protocol. This
     function works with WordTokenizer, FixedTokenizer, or anything else with a
-    matching `count` method — and it never needs to know which.
+    matching `count` method, and it never needs to know which.
 
     Args:
         text: The text to price.

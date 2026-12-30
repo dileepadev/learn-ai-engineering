@@ -4,14 +4,14 @@ Two jobs:
 
 1. Being here at all puts `part-a/` on `sys.path`, so `import drills` and
    `import solutions` resolve. pytest prepends the directory containing the
-   nearest `conftest.py` — that is the whole mechanism, there is no magic.
+   nearest `conftest.py`; that is the whole mechanism, there is no magic.
 
 2. It exposes the `impl` fixture below, which decides *which* implementation the
    tests run against.
 
 Why a fixture instead of `from drills import ...` at the top of each test file:
 the same test suite has to serve two purposes. Normally it grades your work in
-`drills/`. But the answer key in `solutions/` needs to be proven correct too —
+`drills/`. But the answer key in `solutions/` needs to be proven correct too:
 otherwise it is just a file someone claims is right. One environment variable
 repoints every test:
 
@@ -33,7 +33,7 @@ import pytest
 # "drills" (your work) or "solutions" (the answer key). Set via DRILLS_IMPL.
 IMPL_PACKAGE = os.environ.get("DRILLS_IMPL", "drills")
 
-# drills/d04_errors.py <-> solutions/s04_errors.py — same suffix, different prefix,
+# drills/d04_errors.py <-> solutions/s04_errors.py, same suffix, different prefix,
 # so one topic number maps to one module in whichever package is selected.
 _MODULE_PREFIX = {"drills": "d", "solutions": "s"}
 

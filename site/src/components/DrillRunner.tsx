@@ -176,7 +176,7 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Drills</h2>
           <p className="mt-1 text-sm text-muted">
-            {exercises.length} exercises, graded by the topic's real pytest suite — running
+            {exercises.length} exercises, graded by the topic's real pytest suite, running
             here, in this tab.
           </p>
         </div>
@@ -230,7 +230,7 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
         {runError ? (
           <div className="mt-3 rounded-lg border border-danger/30 bg-danger/8 p-3">
             <p className="text-sm font-medium text-danger">
-              Your code could not be imported — usually a syntax error.
+              Your code could not be imported. This is usually a syntax error.
             </p>
             <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs text-muted">
               {runError}
@@ -304,7 +304,7 @@ function ModuleSetup({ value, original, onChange, onRun }: ModuleSetupProps) {
           <path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />
         </svg>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">Module setup — imports</span>
+          <span className="block text-sm font-medium">Module setup: imports</span>
           <span className="block text-xs text-muted">
             Some drills need an import that isn't here yet. Adding it is part of the exercise.
           </span>
@@ -464,7 +464,7 @@ function ExerciseCard({
 
             {showSolution ? (
               <span className="text-xs text-faint">
-                Read-only preview — the answer key is commented with the reasoning.
+                Read-only preview: the answer key is commented with the reasoning.
               </span>
             ) : null}
           </div>

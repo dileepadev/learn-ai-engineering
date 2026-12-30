@@ -1,4 +1,4 @@
-"""Topic 08 — Generators & iterators.
+"""Topic 08, Generators & iterators.
 
 Read `lessons/08-generators.md` first.
 
@@ -18,7 +18,7 @@ def stream_words(text: str) -> Iterator[str]:
     """Yield the whitespace-separated words of `text`, one at a time.
 
     The simplest possible token stream. A test calls this and then asserts that
-    nothing has run yet — so the function body must not execute until the first
+    nothing has run yet, so the function body must not execute until the first
     `next()`. Any function containing `yield` behaves that way automatically.
 
     Args:
@@ -33,7 +33,7 @@ def stream_words(text: str) -> Iterator[str]:
 def stream_with_done(chunks: Iterable[str]) -> Iterator[str]:
     """Yield every chunk, then a final "[DONE]" sentinel.
 
-    This is the shape of a real SSE stream — providers terminate with an
+    This is the shape of a real SSE stream: providers terminate with an
     explicit sentinel so the consumer can tell "finished" from "connection
     dropped". You will emit exactly this in the `mockstream` project.
 
@@ -65,7 +65,7 @@ def take(items: Iterable[str], n: int) -> list[str]:
     """Materialise the first `n` items, without consuming any more than that.
 
     A generator has no slicing syntax. `list(items)[:n]` would work but pulls
-    everything first — fatal on an infinite or expensive stream. Use the
+    everything first, fatal on an infinite or expensive stream. Use the
     itertools function named in the lesson.
 
     Args:
@@ -81,7 +81,7 @@ def take(items: Iterable[str], n: int) -> list[str]:
 def batch_requests(items: Iterable[str], size: int) -> Iterator[list[str]]:
     """Group items into lists of at most `size`, lazily.
 
-    Batching is how you stay inside a provider's per-request limits — the
+    Batching is how you stay inside a provider's per-request limits, the
     Anthropic Batch API and every embedding endpoint cap batch size. The final
     batch is short unless the count divides evenly; do not pad it.
 
@@ -90,7 +90,7 @@ def batch_requests(items: Iterable[str], size: int) -> Iterator[list[str]]:
     One subtlety, and it is the lesson's third "cost" made concrete: the
     ValueError below must fire when this function is CALLED, not when the
     result is first iterated. A function whose body contains `yield` runs none
-    of its body at call time — so a plain `if size < 1: raise` at the top of a
+    of its body at call time, so a plain `if size < 1: raise` at the top of a
     generator function never fires until someone iterates. Getting the eager
     behaviour means this function must not itself contain `yield`: validate,
     then return a nested generator that does the yielding.
@@ -103,7 +103,7 @@ def batch_requests(items: Iterable[str], size: int) -> Iterator[list[str]]:
         Lists of at most `size` items.
 
     Raises:
-        ValueError: If `size` is less than 1 — raised on call, not on iteration.
+        ValueError: If `size` is less than 1, raised on call, not on iteration.
     """
     raise NotImplementedError("Exercise 8.5")
 
@@ -111,7 +111,7 @@ def batch_requests(items: Iterable[str], size: int) -> Iterator[list[str]]:
 def count_tokens(stream: Iterable[str]) -> int:
     """Count the items in a stream without materialising it.
 
-    `len()` does not work on a generator — there is no count without consuming
+    `len()` does not work on a generator: there is no count without consuming
     it. Consume it, counting as you go, holding one item at a time.
 
     Args:

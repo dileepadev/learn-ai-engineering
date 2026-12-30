@@ -1,4 +1,4 @@
-"""Topic 05 — Files & data.
+"""Topic 05, Files & data.
 
 Read `lessons/05-files-and-json.md` first.
 
@@ -17,7 +17,7 @@ class DataFileError(Exception):
 def read_json_object(path: Path) -> dict[str, object]:
     """Read a JSON file that must contain an object at the top level.
 
-    Read with `encoding="utf-8"` explicitly — the platform default differs
+    Read with `encoding="utf-8"` explicitly; the platform default differs
     between your laptop and a container, and the difference only shows up when
     a file contains a non-ASCII character.
 
@@ -55,7 +55,7 @@ def write_json_object(path: Path, data: dict[str, object]) -> None:
 
 
 def load_jsonl(path: Path) -> list[dict[str, object]]:
-    """Read a JSONL file — one JSON object per line.
+    """Read a JSONL file, one JSON object per line.
 
     The format used for eval datasets from Phase 6 on. Blank lines (and
     whitespace-only lines) are skipped, not treated as errors.
@@ -81,8 +81,8 @@ def deep_get(payload: dict[str, object], dotted_path: str, default: object = Non
     """Read a nested value using a dotted path, without raising on absence.
 
     `deep_get(response, "usage.input_tokens", 0)` should walk response["usage"]
-    then ["input_tokens"]. If any level is missing — or if an intermediate
-    value is not a dict, which happens when an API returns null for an object —
+    then ["input_tokens"]. If any level is missing (or if an intermediate
+    value is not a dict, which happens when an API returns null for an object)
     return `default` instead of raising.
 
     Args:
@@ -115,7 +115,7 @@ def find_json_files(root: Path) -> list[Path]:
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
     """Read a CSV into a list of dicts keyed by the header row.
 
-    Use `csv.DictReader`. Open the file with `newline=""` — the csv module
+    Use `csv.DictReader`. Open the file with `newline=""`; the csv module
     handles line endings itself, and omitting this corrupts any field
     containing a quoted newline.
 

@@ -1,15 +1,15 @@
-# 08 — Generators & iterators
+# 08 · Generators & iterators
 
 > **Drill:** `drills/d08_generators.py` · **Test:** `uv run pytest phases/01-foundations/part-a/tests/test_08_generators.py`
 
-The phase doc says this "is literally how token streaming works — Part B depends on it." That
+The phase doc says this "is literally how token streaming works; Part B depends on it." That
 is the plainest statement in the whole document. When you watch Claude type a response one word
 at a time, a generator is what makes that possible. This topic is the last Part A topic that
 Part B directly builds on, and the most important one.
 
 ## A generator is a function that pauses
 
-Any function containing `yield` is a generator function. Calling it runs **no code at all** —
+Any function containing `yield` is a generator function. Calling it runs **no code at all**:
 it returns a generator object. Code runs only when you iterate:
 
 ```python
@@ -25,7 +25,7 @@ next(gen)  # prints "(producing world)", returns 'world'
 next(gen)  # raises StopIteration
 ```
 
-`yield` hands a value to the caller and **freezes the function** — local variables, position in
+`yield` hands a value to the caller and **freezes the function**: local variables, position in
 the loop, everything. The next request resumes exactly there. `return` cannot do this; it
 destroys the frame.
 
@@ -90,7 +90,7 @@ for item in gen:  # the exception comes out HERE
 This one costs real debugging time when a stream fails mid-flight and the traceback points at
 a `for` loop far from the cause.
 
-## `yield from` — delegating to another iterable
+## `yield from`: delegating to another iterable
 
 ```python
 def stream_conversation(messages: list[str]):
@@ -120,7 +120,7 @@ from collections.abc import Iterator
 def stream_words(text: str) -> Iterator[str]: ...
 ```
 
-`Iterator[str]` is the right annotation for a generator you only iterate — which is all of
+`Iterator[str]` is the right annotation for a generator you only iterate, which is all of
 them, here. `Generator[str, None, None]` is the full form and is noise for this purpose. Use
 `Iterable[str]` for a **parameter**, since it accepts lists and generators alike; use
 `Iterator[str]` for a **return type**.
@@ -132,8 +132,8 @@ Two that earn their place:
 ```python
 from itertools import islice, batched
 
-islice(gen, 5)  # first 5 items, still lazy — the generator's [:5]
-batched(gen, 10)  # tuples of 10 — for batching API calls (3.12+)
+islice(gen, 5)  # first 5 items, still lazy: the generator's [:5]
+batched(gen, 10)  # tuples of 10, for batching API calls (3.12+)
 ```
 
 `batched` is precisely what you need for the Anthropic Batch API and for embedding calls that
@@ -141,15 +141,15 @@ cap batch size. It arrived in 3.12, which this repo requires.
 
 ## Where this shows up later
 
-- **Phase 1 `mockstream`** — an async generator yields SSE chunks with realistic pacing.
-- **Phase 2** — the chat client consumes that stream and prints tokens as they land.
-- **Phase 4** — chunking a corpus lazily; `batched` for embedding requests.
+- **Phase 1 `mockstream`**: an async generator yields SSE chunks with realistic pacing.
+- **Phase 2**: the chat client consumes that stream and prints tokens as they land.
+- **Phase 4**: chunking a corpus lazily; `batched` for embedding requests.
 
 Async generators (`async def` + `yield`, consumed with `async for`) are Part B. The mental
 model is identical; only the syntax changes.
 
 ## Do the drills
 
-`drills/d08_generators.py`. Seven functions. Several tests assert on **laziness itself** — that
-nothing has been computed before you ask — so returning a list where a generator is required
+`drills/d08_generators.py`. Seven functions. Several tests assert on **laziness itself** (that
+nothing has been computed before you ask), so returning a list where a generator is required
 will fail even when the values are right.

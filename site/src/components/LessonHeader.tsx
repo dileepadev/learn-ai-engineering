@@ -56,7 +56,7 @@ export function LessonHeader({ topicId, lessonSlug }: LessonHeaderProps) {
           <div className="mb-2 flex items-center justify-between text-sm">
             <span className="text-muted">
               {progress.testedOut
-                ? "Tested out — counted as complete"
+                ? "Tested out: counted as complete"
                 : `${progress.done} of ${progress.total} drills complete`}
             </span>
             <a href="#drills" className="text-accent hover:underline">
@@ -77,7 +77,7 @@ export function LessonHeader({ topicId, lessonSlug }: LessonHeaderProps) {
               className="mt-0.5 size-4 shrink-0 accent-accent"
             />
             <span>
-              I already know this — test out.{" "}
+              I already know this: test out.{" "}
               <span className="text-faint">
                 Counts the topic as done; the drills stay here if you want them.
               </span>

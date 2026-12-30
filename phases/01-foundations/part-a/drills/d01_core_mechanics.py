@@ -1,4 +1,4 @@
-"""Topic 01 — Core mechanics.
+"""Topic 01, Core mechanics.
 
 Read `lessons/01-core-mechanics.md` first, then implement each function below.
 Delete the `raise NotImplementedError` line and write the real thing.
@@ -16,7 +16,7 @@ Message = dict[str, str]
 def unique_preserving_order(items: list[str]) -> list[str]:
     """Drop duplicates while keeping first-seen order.
 
-    `list(set(items))` would dedupe but scramble the order — sets have none.
+    `list(set(items))` would dedupe but scramble the order: sets have none.
     You need two containers: one to remember what you have seen, one to record
     the answer. Pick each for what it is good at.
 
@@ -33,7 +33,7 @@ def count_roles(messages: list[Message]) -> dict[str, int]:
     """Count how many messages each role sent.
 
     The dict-accumulation idiom from the lesson. Assume every message has a
-    "role" key — if one does not, that is a bug and should raise, not be
+    "role" key; if one does not, that is a bug and should raise, not be
     silently skipped.
 
     Args:
@@ -117,7 +117,7 @@ def merge_config(defaults: dict[str, str], overrides: dict[str, str]) -> dict[st
 def split_by_role(messages: list[Message], role: str) -> tuple[list[Message], list[Message]]:
     """Partition messages into (matching, everything else).
 
-    Returning a tuple is how Python does fixed-shape multiple returns — the
+    Returning a tuple is how Python does fixed-shape multiple returns, the
     caller unpacks it: `mine, theirs = split_by_role(...)`. Both lists keep
     their original relative order.
 

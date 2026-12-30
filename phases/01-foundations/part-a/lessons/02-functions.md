@@ -1,4 +1,4 @@
-# 02 — Functions, properly
+# 02 · Functions, properly
 
 > **Drill:** `drills/d02_functions.py` · **Test:** `uv run pytest phases/01-foundations/part-a/tests/test_02_functions.py`
 
@@ -14,7 +14,7 @@ client.messages.create(
 ```
 
 Every argument is a keyword argument. FastAPI, pytest, and Pydantic are the same. This lesson
-is about the machinery underneath that style — and about the one default-argument bug that
+is about the machinery underneath that style, and about the one default-argument bug that
 catches everyone exactly once.
 
 ## Positional vs keyword
@@ -24,7 +24,7 @@ def send(model: str, prompt: str, temperature: float = 0.7) -> str: ...
 
 
 send("claude-sonnet-5", "hi")  # positional
-send(model="claude-sonnet-5", prompt="hi")  # keyword — clearer at the call site
+send(model="claude-sonnet-5", prompt="hi")  # keyword, clearer at the call site
 send("claude-sonnet-5", temperature=0.2, prompt="hi")  # mixed; keywords can reorder
 ```
 
@@ -34,13 +34,13 @@ A bare `*` in the signature forces everything after it to be keyword-only:
 def send(model: str, *, temperature: float = 0.7, max_tokens: int = 1024) -> str: ...
 
 
-send("claude-sonnet-5", 0.2)  # TypeError — 0.2 is not positional
+send("claude-sonnet-5", 0.2)  # TypeError: 0.2 is not positional
 send("claude-sonnet-5", temperature=0.2)  # fine
 ```
 
 Do this for options. `send(model, 0.2, 1024)` is unreadable at the call site and, worse,
 silently breaks if you ever reorder the parameters. Keyword-only arguments make that
-impossible — the caller's code fails loudly instead of quietly passing temperature as
+impossible: the caller's code fails loudly instead of quietly passing temperature as
 max_tokens. Every library in this repo's stack uses this pattern.
 
 ## The mutable default trap
@@ -58,7 +58,7 @@ add_tag("a")  # ['a']
 add_tag("b")  # ['a', 'b']   <-- the list survived between calls
 ```
 
-**Why:** default values are evaluated **once**, when the `def` statement runs — not on each
+**Why:** default values are evaluated **once**, when the `def` statement runs, not on each
 call. So there is exactly one list object, created at import time, shared by every call that
 does not pass its own. Mutating it mutates it for everyone, forever.
 
@@ -77,7 +77,7 @@ call, inside the body.
 
 This bites hardest in AI code because conversation history is a list and you are constantly
 writing helpers that take one. A shared default means turn 1 of conversation B starts with all
-of conversation A in it — sent to the model, billed, and reflected in the reply. ruff's
+of conversation A in it, sent to the model, billed, and reflected in the reply. ruff's
 bugbear rules (`B006`) catch this, and they are enabled in this repo's config. AGENTS.md bans
 it outright.
 
@@ -98,7 +98,7 @@ def build(**options: object) -> dict[str, object]:  # options is a dict
 build(model="opus", temperature=0.2)  # {'model': 'opus', 'temperature': 0.2}
 ```
 
-The stars mean "collect the rest." At a *call* site the same syntax means the opposite —
+The stars mean "collect the rest." At a *call* site the same syntax means the opposite:
 unpack:
 
 ```python
@@ -124,7 +124,7 @@ for fn in transforms:
 ```
 
 This is what `sorted(key=...)`, `@decorator`, and FastAPI's `Depends(get_db)` all rely on. In
-Phase 5, an agent's tool registry is a `dict[str, Callable[..., str]]` — the model picks a
+Phase 5, an agent's tool registry is a `dict[str, Callable[..., str]]`: the model picks a
 name, you look up the function and call it. Nothing more exotic than that.
 
 The type for "a function that takes an `int` and returns a `str`" is
@@ -170,11 +170,11 @@ assigning does.
 
 ## Where this shows up later
 
-- **Phase 2** — a `**kwargs` wrapper around the provider client; keyword-only options.
-- **Phase 3** — retry logic built from a function passed as a value.
-- **Phase 5** — the agent tool registry: names mapped to callables.
+- **Phase 2**: a `**kwargs` wrapper around the provider client; keyword-only options.
+- **Phase 3**: retry logic built from a function passed as a value.
+- **Phase 5**: the agent tool registry: names mapped to callables.
 
 ## Do the drills
 
 `drills/d02_functions.py`. Six functions. The mutable-default one has a test that calls it
-twice — that is the test that catches the bug.
+twice; that is the test that catches the bug.

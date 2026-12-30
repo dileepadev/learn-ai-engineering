@@ -1,7 +1,7 @@
-"""Tests for topic 10 — Type hints.
+"""Tests for topic 10, Type hints.
 
 pytest can only check runtime behaviour. The annotations themselves are graded
-by `uv run pyright` — run both. A few tests here inspect the type aliases with
+by `uv run pyright`; run both. A few tests here inspect the type aliases with
 `typing.get_args`, which is the closest pytest can get to checking a Literal.
 """
 

@@ -1,4 +1,4 @@
-"""Topic 10 — Type hints: reference solutions."""
+"""Topic 10, Type hints: reference solutions."""
 
 # No `from __future__ import annotations` here on purpose -- it stringifies
 # annotations, which stops TypedDict from seeing NotRequired at runtime and

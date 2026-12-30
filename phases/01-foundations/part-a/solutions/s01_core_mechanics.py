@@ -1,4 +1,4 @@
-"""Topic 01 — Core mechanics: reference solutions.
+"""Topic 01, Core mechanics: reference solutions.
 
 Comments explain *why*, not what. If a line's purpose is obvious, it has no
 comment; that is the standard for the whole repo.
