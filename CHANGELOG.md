@@ -13,6 +13,41 @@ Changes are organized into the following categories:
 
 New features and improvements are being actively developed for the next release, the `2027 edition` (`v1.0.0`).
 
+## [1.0.0-beta.2] - 2026-12-31
+
+The second preview of the **2026 edition**. Progress survives edits to the curriculum, any order works, and you can choose your own cloud, language and tools. The 2027 edition, the first stable release, follows in 2027.
+
+### Added
+
+- **Choose your path.** A new page to pick a cloud (Azure, AWS or Google Cloud), Python or TypeScript, and one tool per category. Every phase page shows the matching stack. The choices live in `site/src/content/choices.json`; `STACK.md` carries the same tables, and a test fails if the two disagree. Phase docs and drills stay in Python.
+- **A free path and a paid cost in every phase**, with the assumptions behind each figure, on the site and in the docs.
+- **Progress by section and item.** Each phase opens into its sections in the sidebar, the phone menu and the progress page.
+- **Reworded items are listed.** If an item you ticked is later reworded or removed, the progress page shows its old wording instead of dropping it silently.
+- **Your own finish date** in the planner.
+- **Search and sharing.** Canonical URLs, a description per page, link previews with a share image, structured data, a sitemap and `robots.txt`.
+- **The release version in the footer**, read from the newest git tag. `release-site.yml` redeploys the site when a release is published.
+- An icon on links that leave the site, and text selection and scrollbar colours for both themes.
+- Site checks on pull requests, without deploying.
+
+### Changed
+
+- **Any order works.** "Continue", "You are here" and the planner follow what you last worked on. A new learner still starts at Phase 1.
+- **The planner after 31 December 2026.** Once the edition's date has passed or can no longer be met, it asks for a date instead of saying the window has closed.
+- **Part keys ignore punctuation**, so only a change of words retires a tick. Saves and backups from `v1.0.0-beta.1` are converted with every tick kept.
+- **No em-dashes in reader-facing text**, and a test that keeps them out. Titles use a middle dot: "Phase 4 · RAG".
+- "AWS" in the market table is now "Cloud (AWS, Azure, GCP)". The 40.1% is still the figure for AWS alone.
+- Phase 7 gives the current names of the cloud services: Foundry IQ, the Gemini platform and Bedrock AgentCore.
+- Redesigned phase cards on the About page.
+- Dependencies updated within their current major versions.
+
+### Fixed
+
+- **"On this page" lit the item above the one you clicked.** Two scroll offsets were added together. The clicked item now stays lit until you scroll.
+- GitHub callouts such as `[!TIP]` showed their marker as text. They are now styled boxes.
+- "Exit criteria ticked" also counted criteria that no longer exist.
+- Faint text, code comments and some code colours were below the 4.5:1 contrast that small text needs.
+- The stack panel on phase pages skipped a heading level.
+
 ## [1.0.0-beta.1] - 2026-11-12
 
 The **2026 edition**, released as a preview: the fast, hands-on pass over the roadmap, built to be finished by 31 December 2026. It is a pre-release because the 2027 edition, the complete, in-depth curriculum, will be the first stable release, `v1.0.0`. Fixes to this edition ship as `v1.0.0-beta.2`, `beta.3`, and so on (see "Editions" in `AGENTS.md`).

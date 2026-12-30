@@ -18,9 +18,11 @@ No backend, no database, no accounts. Everything runs in the browser.
 - **Every part is trackable.** Each skill bullet, project step, and resource in a phase doc
   renders with a checkbox (extracted at build time by `src/lib/parts.ts`), sections have a
   "mark section done" control, and Part A topics can be tested out.
-- **A year-end sprint planner** on the dashboard: days left in the edition, hours left, the
-  pace it takes, and a finish-by date per phase (`src/lib/sprint.ts`). The edition and its
-  deadline live in `src/lib/edition.ts`.
+- **A planner** on the dashboard: days and hours left, the pace it takes, and a finish-by date
+  per phase (`src/lib/sprint.ts`). Learners can set their own finish date; the edition's
+  default lives in `src/lib/edition.ts`.
+- **Your own path.** `/path` picks a cloud, a language, and one tool per category, and every
+  phase shows that stack (`src/content/choices.json`, `src/lib/choices.ts`).
 - **Easy to get around.** A course sidebar with live status on every reading page, a
   slide-out menu on phones, "On this page" contents that follow your scroll, breadcrumbs,
   and previous/next links on lessons and phases.
@@ -42,7 +44,8 @@ rebuilt on every build and is gitignored, so it cannot go stale.
 | --- | --- |
 | Roadmap docs and Part A lessons | `phases/**/*.md`, read at build time by `src/lib/loaders.ts` |
 | Drills, tests, solutions | `scripts/export_curriculum.py` → `src/generated/` |
-| Comprehension checks | `src/content/checks.json`, the only site-authored content |
+| Comprehension checks | `src/content/checks.json`, authored here |
+| Path choices | `src/content/choices.json`, authored here; `STACK.md` must match |
 
 ## Commands
 
@@ -55,7 +58,7 @@ npm run preview         # serve dist/ exactly as Pages will
 npm run check           # astro check (TypeScript)
 npm run test            # vitest: progress store, completion math, links, search, shortcuts
 npm run verify:drills   # run all 207 Part A tests through Pyodide
-npm run verify:pages    # sweep every page for console errors and a11y issues
+npm run verify:pages    # sweep every page for errors, a11y, contrast, and sideways scroll
 npm run verify:browser  # end-to-end in a real browser
 ```
 
@@ -76,14 +79,15 @@ agrees, and an Astro build never executes a drill. This script does three things
 3. Requires every test to map to an exercise, since an unmapped test's result would never
    reach the UI.
 
-CI runs it on every deploy.
+CI runs it on every pull request and deploy.
 
 `verify:browser` goes one step further and drives a real Firefox through Playwright: it
 types an answer into the editor, boots Pyodide, runs the suite, and checks the pass is
 written to `localStorage` and survives a reload. It also checks search, arrow-key
 navigation (and that arrows inside the editor never leave the page), the Progress button,
 and the phone menu. It needs a preview server running, so it is a local check rather than
-a CI step. Both browser scripts need Playwright's Firefox once: `npx playwright install firefox`.
+a CI step. Both browser scripts need Playwright's Firefox once
+(`npx playwright install firefox`), or set `BROWSER=chromium` to use Chromium.
 
 Astro 7's `astro dev` and `astro preview` may start in the background. If they return at
 once, `npx astro dev logs` shows the output and `npx astro dev stop` stops the server
