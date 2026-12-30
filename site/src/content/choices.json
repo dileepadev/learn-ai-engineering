@@ -1,0 +1,385 @@
+{
+  "checked": "2026-12-30",
+  "clouds": [
+    {
+      "id": "azure",
+      "name": "Azure",
+      "recommended": true,
+      "summary": "Phase 7 is written Azure-first, so there is the least to translate.",
+      "free": "$200 of credit for 30 days, then monthly free amounts of many services."
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "summary": "The cloud named most often in AI Engineer job postings.",
+      "free": "$100 of credit at sign-up and up to $100 more for trying key services, for six months."
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "summary": "The same building blocks, with Gemini models closest to hand.",
+      "free": "$300 of credit for new customers, plus a monthly free amount of Cloud Run."
+    }
+  ],
+  "cloudServices": [
+    {
+      "id": "models",
+      "need": "Model platform",
+      "replaces": "calling a provider's API directly",
+      "phases": [2, 7, 8],
+      "azure": { "name": "Microsoft Foundry", "url": "https://learn.microsoft.com/en-us/azure/foundry/" },
+      "aws": { "name": "Amazon Bedrock", "url": "https://aws.amazon.com/bedrock/" },
+      "gcp": { "name": "Gemini platform", "was": "Vertex AI", "url": "https://docs.cloud.google.com/gemini/platform" }
+    },
+    {
+      "id": "retrieval",
+      "need": "Managed retrieval",
+      "replaces": "your Phase 4 pipeline",
+      "phases": [7],
+      "azure": { "name": "Foundry IQ", "was": "Azure AI Search", "url": "https://learn.microsoft.com/en-us/azure/search/" },
+      "aws": { "name": "Bedrock Knowledge Bases", "url": "https://aws.amazon.com/bedrock/knowledge-bases/" },
+      "gcp": { "name": "RAG Engine", "url": "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview" }
+    },
+    {
+      "id": "agents",
+      "need": "Agent service",
+      "replaces": "your Phase 5 agent harness",
+      "phases": [7],
+      "azure": { "name": "Foundry Agent Service", "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview" },
+      "aws": { "name": "Bedrock AgentCore", "url": "https://aws.amazon.com/bedrock/agentcore/" },
+      "gcp": { "name": "Agent Runtime", "was": "Agent Engine", "url": "https://docs.cloud.google.com/gemini/platform/scale" }
+    },
+    {
+      "id": "guardrails",
+      "need": "Guardrails",
+      "replaces": "hand-written input and output screening",
+      "phases": [7],
+      "azure": { "name": "Foundry guardrails", "url": "https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview" },
+      "aws": { "name": "Bedrock Guardrails", "url": "https://aws.amazon.com/bedrock/guardrails/" },
+      "gcp": { "name": "Model Armor", "url": "https://docs.cloud.google.com/model-armor/overview" }
+    },
+    {
+      "id": "containers",
+      "need": "Containers",
+      "replaces": "Docker Compose on your machine",
+      "phases": [7, 8],
+      "azure": { "name": "Azure Container Apps", "url": "https://learn.microsoft.com/en-us/azure/container-apps/" },
+      "aws": { "name": "Amazon ECS Express Mode", "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html" },
+      "gcp": { "name": "Cloud Run", "url": "https://cloud.google.com/run" }
+    },
+    {
+      "id": "postgres",
+      "need": "Postgres with pgvector",
+      "replaces": "Postgres in Docker",
+      "phases": [7, 8],
+      "azure": { "name": "Azure Database for PostgreSQL", "url": "https://learn.microsoft.com/en-us/azure/postgresql/" },
+      "aws": { "name": "Amazon RDS for PostgreSQL", "url": "https://aws.amazon.com/rds/postgresql/" },
+      "gcp": { "name": "Cloud SQL for PostgreSQL", "url": "https://cloud.google.com/sql/postgresql" }
+    },
+    {
+      "id": "secrets",
+      "need": "Secrets",
+      "replaces": "your .env file",
+      "phases": [7, 8],
+      "azure": { "name": "Azure Key Vault", "url": "https://learn.microsoft.com/en-us/azure/key-vault/" },
+      "aws": { "name": "AWS Secrets Manager", "url": "https://aws.amazon.com/secrets-manager/" },
+      "gcp": { "name": "Secret Manager", "url": "https://cloud.google.com/security/products/secret-manager" }
+    },
+    {
+      "id": "queue",
+      "need": "Queue",
+      "replaces": "Redis as a job queue",
+      "phases": [7],
+      "azure": { "name": "Azure Service Bus", "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/" },
+      "aws": { "name": "Amazon SQS", "url": "https://aws.amazon.com/sqs/" },
+      "gcp": { "name": "Pub/Sub", "url": "https://cloud.google.com/pubsub" }
+    },
+    {
+      "id": "monitoring",
+      "need": "Metrics and alerts",
+      "replaces": "reading logs by hand",
+      "phases": [7, 8],
+      "azure": { "name": "Azure Monitor", "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/" },
+      "aws": { "name": "Amazon CloudWatch", "url": "https://aws.amazon.com/cloudwatch/" },
+      "gcp": { "name": "Cloud Monitoring", "url": "https://cloud.google.com/monitoring" }
+    },
+    {
+      "id": "storage",
+      "need": "Files and images",
+      "replaces": "a folder on disk",
+      "phases": [7],
+      "azure": { "name": "Azure Blob Storage", "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/" },
+      "aws": { "name": "Amazon S3", "url": "https://aws.amazon.com/s3/" },
+      "gcp": { "name": "Cloud Storage", "url": "https://cloud.google.com/storage" }
+    }
+  ],
+  "languages": [
+    {
+      "id": "python",
+      "name": "Python",
+      "recommended": true,
+      "summary": "What the phase docs and the in-browser drills are written in, and what most job postings ask for."
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "summary": "For web engineers who want to stay in one language. You translate the examples as you go."
+    }
+  ],
+  "languageStack": [
+    {
+      "area": "Runtime",
+      "phases": [1],
+      "python": { "name": "Python", "url": "https://www.python.org" },
+      "typescript": { "name": "TypeScript on Node.js", "url": "https://nodejs.org" }
+    },
+    {
+      "area": "Packages and projects",
+      "phases": [1],
+      "python": { "name": "uv", "url": "https://docs.astral.sh/uv/" },
+      "typescript": { "name": "pnpm", "url": "https://pnpm.io" }
+    },
+    {
+      "area": "Lint and format",
+      "phases": [1],
+      "python": { "name": "ruff", "url": "https://docs.astral.sh/ruff/" },
+      "typescript": { "name": "Biome", "url": "https://biomejs.dev" }
+    },
+    {
+      "area": "Type checking",
+      "phases": [1],
+      "python": { "name": "pyright", "url": "https://microsoft.github.io/pyright/" },
+      "typescript": { "name": "tsc in strict mode", "url": "https://www.typescriptlang.org/tsconfig/#strict" }
+    },
+    {
+      "area": "Tests",
+      "phases": [1, 6],
+      "python": { "name": "pytest", "url": "https://docs.pytest.org" },
+      "typescript": { "name": "Vitest", "url": "https://vitest.dev" }
+    },
+    {
+      "area": "Schemas and validation",
+      "phases": [1, 3, 5],
+      "python": { "name": "Pydantic", "url": "https://docs.pydantic.dev" },
+      "typescript": { "name": "Zod", "url": "https://zod.dev" }
+    },
+    {
+      "area": "Web service",
+      "phases": [1, 4, 8],
+      "python": { "name": "FastAPI", "url": "https://fastapi.tiangolo.com" },
+      "typescript": { "name": "Hono", "url": "https://hono.dev" }
+    },
+    {
+      "area": "HTTP and streaming client",
+      "phases": [1, 2],
+      "python": { "name": "httpx", "url": "https://www.python-httpx.org" },
+      "typescript": { "name": "fetch, built in", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" }
+    },
+    {
+      "area": "Structured outputs",
+      "phases": [3],
+      "python": { "name": "Instructor", "url": "https://python.useinstructor.com" },
+      "typescript": { "name": "Vercel AI SDK with Zod", "url": "https://ai-sdk.dev" }
+    },
+    {
+      "area": "Local embeddings and reranking",
+      "phases": [4],
+      "python": { "name": "sentence-transformers", "url": "https://sbert.net" },
+      "typescript": { "name": "Transformers.js", "url": "https://huggingface.co/docs/transformers.js" }
+    },
+    {
+      "area": "MCP server",
+      "phases": [5, 8],
+      "python": { "name": "MCP Python SDK", "url": "https://github.com/modelcontextprotocol/python-sdk" },
+      "typescript": { "name": "MCP TypeScript SDK", "url": "https://github.com/modelcontextprotocol/typescript-sdk" }
+    },
+    {
+      "area": "Background jobs",
+      "phases": [7],
+      "python": { "name": "arq on Redis", "url": "https://arq-docs.helpmanual.io" },
+      "typescript": { "name": "BullMQ on Redis", "url": "https://bullmq.io" }
+    }
+  ],
+  "tools": [
+    {
+      "id": "model-provider",
+      "name": "Model provider",
+      "phases": [2, 3, 4, 5, 6, 7, 8],
+      "options": [
+        {
+          "id": "anthropic",
+          "name": "Anthropic API",
+          "url": "https://platform.claude.com/docs",
+          "recommended": true,
+          "summary": "The API the docs study in depth: streaming, tool use, caching, batches. No free tier; credits start at $5."
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI API",
+          "url": "https://developers.openai.com/api/docs",
+          "summary": "The wire format most other tools copy, so what you learn carries over widely."
+        },
+        {
+          "id": "gemini",
+          "name": "Gemini API",
+          "url": "https://aistudio.google.com/docs",
+          "summary": "Has a free tier. Google uses what you send on it to improve its products, so keep private data out."
+        },
+        {
+          "id": "ollama",
+          "name": "Ollama, on your machine",
+          "url": "https://ollama.com",
+          "summary": "Free and private. Small models are weaker at tool calling, so expect more failed runs."
+        }
+      ]
+    },
+    {
+      "id": "agent-framework",
+      "name": "Agent framework",
+      "phases": [5, 8],
+      "options": [
+        {
+          "id": "langgraph",
+          "name": "LangGraph",
+          "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+          "typescript": { "name": "LangGraph.js", "url": "https://docs.langchain.com/oss/javascript/langgraph/overview" },
+          "recommended": true,
+          "summary": "Durable state, human approval steps and streaming. What Phase 5 builds with."
+        },
+        {
+          "id": "pydantic-ai",
+          "name": "Pydantic AI",
+          "url": "https://pydantic.dev/docs/ai/",
+          "languages": ["python"],
+          "summary": "Lighter and fully typed, for agents that do not need a graph."
+        },
+        {
+          "id": "vercel-ai-sdk",
+          "name": "Vercel AI SDK",
+          "url": "https://ai-sdk.dev",
+          "languages": ["typescript"],
+          "summary": "Tool loops and streaming UI for web apps, across model providers."
+        },
+        {
+          "id": "openai-agents",
+          "name": "OpenAI Agents SDK",
+          "url": "https://openai.github.io/openai-agents-python/",
+          "typescript": { "name": "OpenAI Agents SDK", "url": "https://openai.github.io/openai-agents-js/" },
+          "summary": "A small set of parts: agents, handoffs, guardrails and tracing."
+        }
+      ]
+    },
+    {
+      "id": "vector-store",
+      "name": "Vector store",
+      "phases": [4, 7, 8],
+      "options": [
+        {
+          "id": "pgvector",
+          "name": "pgvector",
+          "url": "https://github.com/pgvector/pgvector",
+          "recommended": true,
+          "summary": "Vectors, metadata and full-text search in the Postgres you already run."
+        },
+        {
+          "id": "qdrant",
+          "name": "Qdrant",
+          "url": "https://qdrant.tech",
+          "summary": "A dedicated open-source engine with hybrid search. Runs in Docker."
+        },
+        {
+          "id": "pinecone",
+          "name": "Pinecone",
+          "url": "https://www.pinecone.io",
+          "summary": "Fully managed, nothing to run. Hosted only."
+        }
+      ]
+    },
+    {
+      "id": "evals",
+      "name": "Evals",
+      "phases": [6, 7, 8],
+      "options": [
+        {
+          "id": "promptfoo",
+          "name": "promptfoo",
+          "url": "https://www.promptfoo.dev",
+          "recommended": true,
+          "summary": "Eval suites and red-teaming from a config file, in any language. Open source, part of OpenAI since 2026."
+        },
+        {
+          "id": "deepeval",
+          "name": "DeepEval",
+          "url": "https://deepeval.com",
+          "summary": "Ready-made RAG and agent metrics inside your normal test runner."
+        },
+        {
+          "id": "braintrust",
+          "name": "Braintrust",
+          "url": "https://www.braintrust.dev",
+          "summary": "A hosted workspace for comparing eval runs as a team."
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observability",
+      "phases": [6, 7, 8],
+      "options": [
+        {
+          "id": "langfuse",
+          "name": "Langfuse",
+          "url": "https://langfuse.com",
+          "recommended": true,
+          "summary": "Traces, costs, datasets and feedback. Self-host for free, or use the free cloud plan."
+        },
+        {
+          "id": "phoenix",
+          "name": "Arize Phoenix",
+          "url": "https://arize.com/docs/phoenix",
+          "summary": "Built on OpenTelemetry and easy to run on your own machine."
+        },
+        {
+          "id": "langsmith",
+          "name": "LangSmith",
+          "url": "https://docs.langchain.com/langsmith/observability",
+          "summary": "The closest fit if you stay with LangGraph. Hosted."
+        }
+      ]
+    },
+    {
+      "id": "deploy-target",
+      "name": "Deploy target",
+      "phases": [7, 8],
+      "options": [
+        {
+          "id": "cloud-containers",
+          "name": "Your cloud's containers",
+          "url": "https://learn.microsoft.com/en-us/azure/container-apps/",
+          "cloudService": "containers",
+          "recommended": true,
+          "summary": "The container service of the cloud you picked, so Phase 7's cloud leg and your deploy are one job."
+        },
+        {
+          "id": "fly",
+          "name": "Fly.io",
+          "url": "https://fly.io",
+          "summary": "Small machines close to your users, driven from one config file."
+        },
+        {
+          "id": "railway",
+          "name": "Railway",
+          "url": "https://railway.com",
+          "summary": "The least setup: point it at a repository and it runs, database included."
+        },
+        {
+          "id": "modal",
+          "name": "Modal",
+          "url": "https://modal.com",
+          "languages": ["python"],
+          "summary": "Serverless Python with GPUs. Also a good place for the vLLM step, whatever you pick here."
+        }
+      ]
+    }
+  ]
+}

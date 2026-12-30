@@ -42,7 +42,7 @@ No setup, no API keys, no account. Everything is generated from `phases/`, so th
 | [4 — RAG](phases/04-rag.md) | Embeddings, chunking, pgvector, hybrid search, reranking | Docs-chat over a real corpus, with citations and retrieval evals |
 | [5 — Agents](phases/05-agents.md) | Agent loops, LangGraph, MCP, human-in-the-loop, multi-agent | An agent three ways: raw loop, LangGraph, and an MCP server |
 | [6 — Evals & Observability](phases/06-evals-and-observability.md) | Golden sets, LLM-as-judge, tracing, CI regression gates | A 50+ case eval suite and full tracing on your Phase 4–5 apps |
-| [7 — Production](phases/07-production.md) | Architecture, gateways, caching, vLLM, cloud AI platforms (Azure/AWS), deployment, cost control | Docs-chat deployed for real: gateway, queue, cloud leg, dashboards, alerts |
+| [7 — Production](phases/07-production.md) | Architecture, gateways, caching, vLLM, cloud AI platforms (Azure, AWS or GCP), deployment, cost control | Docs-chat deployed for real: gateway, queue, cloud leg, dashboards, alerts |
 | [8 — Capstone](phases/08-capstone.md) | Everything, end to end | A complete AI product: deployed, evaluated, observable, documented |
 
 Phases build on each other — projects from 4 and 5 get instrumented in 6 and deployed in 7. Work them in order. Phase 1 teaches the language itself, scoped to this field: skim what you already know, drill what you don't.
@@ -58,7 +58,7 @@ The phases are weighted the way 2026 job postings are. [The role](phases/the-rol
 | Evals | 56% | Phase 6, seeded from Phase 3 |
 | Agents | 14.4–50% | Phase 5 |
 | RAG | 26–35.9% | Phase 4 |
-| AWS · Docker · CI/CD | 40.1% · 31.0% · 29.3% | Phases 1, 7 |
+| Cloud (AWS, Azure, GCP) · Docker · CI/CD | 40.1% for AWS alone · 31.0% · 29.3% | Phases 1, 7 |
 | Fine-tuning | 8.5–26% | Phase 7, deliberately brief |
 
 ## Rough effort

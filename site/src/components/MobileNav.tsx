@@ -12,6 +12,7 @@ interface MobileNavProps {
 
 const LINKS = [
   { label: "Dashboard", route: "/" },
+  { label: "Choose your path", route: "/path" },
   { label: "The role", route: "/role" },
   { label: "About", route: "/about" },
 ];

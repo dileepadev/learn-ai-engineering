@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import { Breadcrumbs } from "../components/Breadcrumbs.tsx";
+import { PathPicker } from "../components/PathPicker.tsx";
+import { loadChoices } from "../lib/choicesSchema.ts";
+
+const choices = loadChoices();
+const checked = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(
+  new Date(choices.checked),
+);
+---
+
+<Base
+  title="Choose your path"
+  description="Pick your cloud (Azure, AWS or Google Cloud), Python or TypeScript, and one tool per category. The roadmap then shows your own stack in every phase."
+  activePage="path"
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+    <Breadcrumbs items={[{ label: "Dashboard", route: "/" }, { label: "Choose your path" }]} />
+    <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Choose your path</h1>
+    <p class="mb-10 mt-3 max-w-2xl text-lg leading-relaxed text-muted">
+      Not sure? Keep the recommended picks: they are what the phase docs use, so nothing needs
+      translating. Change one only when a job or a project asks for it. One tool per job, learned
+      properly, beats five you have only tried.
+    </p>
+    <PathPicker client:load choices={choices} />
+    <p class="mt-6 text-sm text-muted">
+      Names, links and free offers last checked on {checked}.
+    </p>
+  </div>
+</Base>

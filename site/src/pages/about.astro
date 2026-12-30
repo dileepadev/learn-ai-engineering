@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import { href } from "../lib/href.ts";
+import { StackSummary } from "../components/StackSummary.tsx";
+import { loadChoices } from "../lib/choicesSchema.ts";
+import { href, REPO } from "../lib/href.ts";
 import { EDITION, NEXT_EDITION } from "../lib/edition.ts";
 
 // Mirrors the README's "What the 2026 market asks for" table; the sources behind every
@@ -12,7 +14,7 @@ const marketRows = [
   { skill: "Evals", share: "56%", phase: "Phase 6" },
   { skill: "Agents", share: "14.4–50%", phase: "Phase 5" },
   { skill: "RAG", share: "26–35.9%", phase: "Phase 4" },
-  { skill: "AWS · Docker · CI/CD", share: "40.1% · 31.0% · 29.3%", phase: "Phases 1, 7" },
+  { skill: "Cloud (AWS, Azure, GCP) · Docker · CI/CD", share: "40.1% for AWS alone · 31.0% · 29.3%", phase: "Phases 1, 7" },
   { skill: "Fine-tuning", share: "8.5–26%", phase: "Phase 7, deliberately brief" },
 ];
 
@@ -63,44 +65,6 @@ const phases = phaseEntries
     builds: entry.data.youBuild ?? "",
   }));
 
-const stackCategories = [
-  {
-    category: "Languages & Core Engineering",
-    tools: [
-      { name: "Python", desc: "The core language; every major AI framework is Python-first" },
-      { name: "PostgreSQL / SQL", desc: "Relational data, pgvector embeddings & full-text search" },
-      { name: "uv", desc: "Fast Python package manager replacing pip, venv, and poetry" },
-      { name: "ruff & pyright", desc: "Instant linting, formatting & strict static type checking" },
-      { name: "Pydantic & FastAPI", desc: "Data validation, schemas & async API web services" },
-      { name: "Docker & GitHub Actions", desc: "Containerized local infra & automated CI test/eval gates" },
-    ],
-  },
-  {
-    category: "Models & Access",
-    tools: [
-      { name: "Anthropic & OpenAI APIs", desc: "Frontier model APIs for streaming, tool use & prompt caching" },
-      { name: "Ollama", desc: "Local runner for open-weight models (Llama, Qwen, DeepSeek)" },
-      { name: "Microsoft Foundry & Bedrock", desc: "Enterprise cloud model platforms with private governance" },
-    ],
-  },
-  {
-    category: "Structured Outputs, RAG & Agents",
-    tools: [
-      { name: "Instructor", desc: "Pydantic-validated LLM structured outputs with automatic retries" },
-      { name: "pgvector & Cohere Rerank", desc: "Vector similarity search and cross-encoder reranking" },
-      { name: "LangGraph & MCP", desc: "Stateful agent graphs and Model Context Protocol servers" },
-    ],
-  },
-  {
-    category: "Evals, Observability & Production",
-    tools: [
-      { name: "promptfoo & DeepEval", desc: "Automated regression testing and pytest-native LLM metrics" },
-      { name: "Langfuse", desc: "Open-source LLM tracing, latency tracking & cost monitoring" },
-      { name: "LiteLLM & vLLM", desc: "Unified API gateway and high-throughput GPU model serving" },
-      { name: "Redis & Modal", desc: "Async task queues and serverless GPU execution" },
-    ],
-  },
-];
 ---
 
 <Base
@@ -279,30 +243,15 @@ const stackCategories = [
     <!-- The Stack & Toolchain -->
     <section class="space-y-6">
       <div class="space-y-1">
-        <h2 class="text-2xl font-bold tracking-tight text-ink">
-          The Toolchain & Technology Stack
-        </h2>
+        <h2 class="text-2xl font-bold tracking-tight text-ink">Your Stack</h2>
         <p class="text-sm text-muted">
-          One primary tool per category for deep mastery, avoiding tool-hopping fatigue.
+          One tool per job, learned properly. These are your current picks:
+          <a href={href("/path")} class="text-accent hover:underline">change your cloud, language or tools</a>,
+          or read <a href={`${REPO}/blob/main/STACK.md`} class="text-accent hover:underline">why each one earned its place</a>.
         </p>
       </div>
-
-      <div class="grid sm:grid-cols-2 gap-4">
-        {stackCategories.map((cat) => (
-          <div class="rounded-xl border border-line bg-raised p-5 space-y-3 shadow-xs">
-            <h3 class="font-bold text-ink text-base border-b border-line pb-2">
-              {cat.category}
-            </h3>
-            <ul class="space-y-2.5 text-xs">
-              {cat.tools.map((t) => (
-                <li>
-                  <strong class="font-semibold text-ink">{t.name}:</strong>{" "}
-                  <span class="text-muted">{t.desc}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div class="rounded-xl border border-line bg-raised p-5 shadow-xs">
+        <StackSummary client:visible choices={loadChoices()} />
       </div>
     </section>
 
@@ -372,7 +321,7 @@ const stackCategories = [
           View Dashboard
         </a>
         <a
-          href="https://github.com/dileepadev/learn-ai-engineering"
+          href={REPO}
           target="_blank"
           rel="noreferrer"
           class="inline-flex items-center gap-2 rounded-lg border border-line bg-sunken px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-raised"
