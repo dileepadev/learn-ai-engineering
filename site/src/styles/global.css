@@ -71,7 +71,7 @@
   --cm-string: oklch(0.5 0.13 150);
   --cm-number: oklch(0.55 0.15 45);
   --cm-comment: oklch(0.53 0.02 260);
-  --cm-type: oklch(0.55 0.12 200);
+  --cm-type: oklch(0.5 0.12 200);
   --cm-operator: oklch(0.48 0.08 320);
   --cm-property: oklch(0.45 0.1 250);
 }

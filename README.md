@@ -8,7 +8,7 @@ This is **not** a machine learning or data science curriculum. There is no calcu
 > This roadmap was created based on my own research, then optimized and enhanced with Claude Fable 5.
 <!--  -->
 > [!IMPORTANT]
-> **This is the 2026 edition**, released as a preview ([`v1.0.0-beta.1`](https://github.com/dileepadev/learn-ai-engineering/releases/tag/v1.0.0-beta.1)): the fast, hands-on pass over the roadmap. The 2027 edition, the complete in-depth curriculum, will be the first stable release, `v1.0.0`. See the [CHANGELOG](CHANGELOG.md).
+> **This is the 2026 edition**, released as a preview ([`v1.0.0-beta.2`](https://github.com/dileepadev/learn-ai-engineering/releases/tag/v1.0.0-beta.2)): the fast, hands-on pass over the roadmap. The 2027 edition, the complete in-depth curriculum, will be the first stable release, `v1.0.0`. See the [CHANGELOG](CHANGELOG.md).
 
 ## Work through it interactively
 

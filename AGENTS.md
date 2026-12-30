@@ -93,7 +93,8 @@ The rule that matters: **`phases/` is the source of truth; the site is derived.*
 | Trackable parts of each phase doc | Extracted from its list items by `site/src/lib/parts.ts` at build time |
 | The role research (`phases/the-role.md`) | The `role` collection, rendered at `/role` |
 | Drills, tests, solutions (Python) | Parsed by `scripts/export_curriculum.py` into `site/src/generated/` |
-| Quizzes (the one site-only content type) | Authored in `site/src/content/checks.json` |
+| Quizzes (site-only) | Authored in `site/src/content/checks.json` |
+| Path choices: clouds, languages, tools | Authored in `site/src/content/choices.json`; the tables in `STACK.md` must match (tested) |
 
 So: **fix a lesson by editing the markdown in `phases/`, never by editing the site.**
 `site/src/generated/` is gitignored and rebuilt on every build; do not commit or hand-edit it.
@@ -108,9 +109,12 @@ a **part**: the site renders it with a checkbox and saves the tick. Rules when e
 - **Options are not tasks.** A section whose bullets are choices (Phase 8's "Alternatives")
   opts out with `<!-- track: off -->` on its own line under the heading; a reason may follow
   the word `off`.
-- **Part keys are hashed from the wording.** Inserting or reordering bullets keeps every
-  tick; *rewording* a bullet retires its tick (the learner re-ticks it). That trade is
-  deliberate — a stale tick must never claim work that was not done.
+- **Part keys are hashed from the wording**, letters and digits only. Inserting, reordering,
+  or re-punctuating bullets keeps every tick; *rewording* a bullet retires its tick. That
+  trade is deliberate: a stale tick must never claim work that was not done. The save
+  remembers the wording, so the progress page lists retired items in plain words.
+- **`site/src/data/beta1-parts.json` is frozen.** It converts saves from `v1.0.0-beta.1`.
+  Never edit or regenerate it.
 - **Exit criteria are keyed by position** (`criterionKey(slug, index)`), so only ever
   **append** criteria to the end of a list. Inserting or reordering shifts saved ticks onto
   the wrong criterion.
@@ -120,7 +124,8 @@ a **part**: the site renders it with a checkbox and saves the tick. Rules when e
 ### Editions
 
 The roadmap ships as a yearly edition. This one is the **2026 edition**, built to be finished
-by 31 December 2026; the 2027 edition is a new release. `site/src/lib/edition.ts` holds the
+by 31 December 2026; the 2027 edition is a new release. That date is only the planner's
+default: learners can set their own, and are asked for one once it cannot be met. `site/src/lib/edition.ts` holds the
 edition, its deadline, and the next edition's name — the only year-specific values the site
 reads. Saved progress records the edition it was made against. To cut the next edition:
 
@@ -131,7 +136,8 @@ reads. Saved progress records the edition it was made against. To cut the next e
 3. Decide what happens to the previous edition's progress (keep, archive via export, or start
    fresh), and implement it in `progress.ts` with a test that loads an old save.
 4. Release it per [VERSIONING.md](VERSIONING.md). The 2026 edition is a preview, released as
-   the `v1.0.0-beta.N` series (a GitHub pre-release; fixes bump `N`). The 2027 edition, the
+   the `v1.0.0-beta.N` series (a GitHub pre-release; fixes bump `N`). The site's footer reads
+   the newest tag, and publishing a release redeploys the site (`release-site.yml`). The 2027 edition, the
    complete curriculum, is the first stable release, `v1.0.0`; a later breaking curriculum
    change is the next major version.
 
@@ -153,7 +159,7 @@ npm run check           # astro check (TypeScript)
 npm run test            # vitest — progress store, completion math, link rewriting
 npm run verify:drills   # every Part A test, executed in Pyodide
 npm run verify:pages    # every page swept for console errors and a11y issues
-npm run verify:browser  # end-to-end in real Firefox
+npm run verify:browser  # end-to-end in a real browser (Firefox, or BROWSER=chromium)
 ```
 
 The last two need a server already running (`npm run dev` or `npm run preview`).
@@ -252,9 +258,14 @@ v1 idioms are wrong here and are a frequent AI-generated error. Use:
 - Docstrings on public functions/classes — purpose, args, returns, raises. Skip them on
   obvious private helpers.
 - **Phase docs** (`phases/*.md`) follow the structure established in
-  [phases/01-foundations.md](phases/01-foundations.md): goal / you build / effort, why the
+  [phases/01-foundations.md](phases/01-foundations.md): goal / you build / effort / free path /
+  paid cost, why the
   phase exists, content parts, project(s), resources, exit criteria as a checklist. Match its
   voice — direct, opinionated, second person, no filler.
+- **Every phase doc needs a `Free path` and a `Paid cost` line**; the build fails without them.
+  Check prices on the vendor's own page and state the assumptions.
+- **No em-dashes in reader-facing text** (`phases/`, quizzes, README, STACK, site copy). Use the
+  punctuation the sentence needs. A test enforces it.
 - When a project is completed, link it under **Project code** in the README. Progress itself
   is tracked on the site, not in the README.
 - Update `CHANGELOG.md` for notable changes, following the categories it defines
@@ -321,8 +332,8 @@ Further rules:
 - **Do not invent APIs.** The libraries in this stack (uv, Pydantic v2, FastAPI, LangGraph,
   Instructor, pgvector) move fast. If unsure of a signature, look it up — the Context7 MCP
   server is configured for exactly this. Verify before asserting.
-- **Do not invent links, file paths, or phase content.** Only 1 of 8 phase docs exists at the
-  time of writing. Check what is actually on disk before referencing it.
+- **Do not invent links, file paths, or phase content.** All eight phase docs exist, but most
+  phase projects and lessons do not. Check what is actually on disk before referencing it.
 - **Do not fabricate command output, test results, or benchmarks.** Run the command, or say
   you did not.
 - **Do not add dependencies outside the stack table in [STACK.md](STACK.md)** without flagging it and
