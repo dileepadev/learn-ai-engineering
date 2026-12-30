@@ -71,6 +71,8 @@ interface ProgressBarProps {
   percent: number;
   status?: "complete" | "in-progress" | "upcoming";
   className?: string;
+  /** What the bar measures. A progress bar without a name reads as just "42%". */
+  label?: string;
 }
 
 const BAR_COLOR: Record<string, string> = {
@@ -79,12 +81,13 @@ const BAR_COLOR: Record<string, string> = {
   upcoming: "var(--border-strong)",
 };
 
-export function ProgressBar({ percent, status = "in-progress", className = "" }: ProgressBarProps) {
+export function ProgressBar({ percent, status = "in-progress", className = "", label = "Progress" }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div
       className={`h-1.5 w-full overflow-hidden rounded-full bg-sunken ${className}`}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}

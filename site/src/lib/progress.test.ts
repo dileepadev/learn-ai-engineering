@@ -1,21 +1,31 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import beta1Parts from "../data/beta1-parts.json" with { type: "json" };
+import { upgradePartKey } from "./parts.ts";
 import {
+  acceptWording,
   clearDraft,
   emptyState,
   exportState,
+  finishMigration,
+  forgetTicks,
   getState,
   importState,
   markLessonRead,
   recordCheck,
+  rememberWording,
   resetAll,
+  resetPath,
   saveDraft,
   setCriterion,
   setExerciseResult,
+  setFinishBy,
   setHoursPerWeek,
   setPart,
   setParts,
+  setPathChoice,
   setSqlDrillDone,
   setTestedOut,
+  setToolChoice,
 } from "./progress.ts";
 
 const STORAGE_KEY = "lai:progress:v1";
@@ -70,10 +80,26 @@ describe("lessons, checks, criteria, and SQL drills", () => {
     expect(getState().lessons["01-core-mechanics"]?.readAt).toBe(first);
   });
 
-  it("updates lastVisited on every visit", () => {
-    markLessonRead("01-core-mechanics");
+  it("follows what was last worked on, whatever kind of work it was", () => {
     markLessonRead("02-functions");
-    expect(getState().lastVisited?.lessonSlug).toBe("02-functions");
+    expect(getState().lastWorked).toMatchObject({ phase: "01-foundations", topic: "02-functions" });
+
+    setPart("04-rag/resources/abc", true);
+    expect(getState().lastWorked).toMatchObject({ phase: "04-rag", section: "resources" });
+    expect(getState().lastWorked?.topic).toBeUndefined();
+
+    setCriterion("06-evals-and-observability.2", true);
+    expect(getState().lastWorked?.phase).toBe("06-evals-and-observability");
+
+    setExerciseResult("05_files_and_json.read_json_object", false);
+    expect(getState().lastWorked?.topic).toMatch(/^05-/);
+  });
+
+  it("does not count clearing a tick as working on that phase", () => {
+    setPart("04-rag/resources/abc", true);
+    setPart("07-production/resources/abc", true);
+    setPart("04-rag/resources/abc", false);
+    expect(getState().lastWorked?.phase).toBe("07-production");
   });
 
   it("counts attempts and keeps a correct answer sticky", () => {
@@ -103,7 +129,7 @@ describe("persistence and recovery", () => {
     setExerciseResult("t.a", true);
     const raw = localStorage.getItem(STORAGE_KEY);
     expect(raw).toBeTruthy();
-    expect(JSON.parse(raw ?? "{}")).toMatchObject({ version: 1 });
+    expect(JSON.parse(raw ?? "{}")).toMatchObject({ version: 2 });
   });
 
   it("round-trips through export and import", () => {
@@ -138,9 +164,9 @@ describe("persistence and recovery", () => {
 describe("emptyState", () => {
   it("is versioned and fully populated", () => {
     const state = emptyState();
-    expect(state.version).toBe(1);
+    expect(state.version).toBe(2);
     expect(state.edition).toBe("2026");
-    expect(state.plan).toEqual({ hoursPerWeek: null });
+    expect(state.plan).toEqual({ hoursPerWeek: null, finishBy: null });
     for (const key of [
       "exercises",
       "lessons",
@@ -171,13 +197,13 @@ describe("parts, testing out, and the plan", () => {
       return original.apply(this, args);
     };
     try {
-      setParts(["a", "b", "c"], true);
+      setParts([{ key: "a" }, { key: "b" }, { key: "c" }], true);
     } finally {
       Storage.prototype.setItem = original;
     }
     expect(writes).toBe(1);
     expect(Object.keys(getState().parts).sort()).toEqual(["a", "b", "c"]);
-    setParts(["a", "c"], false);
+    setParts([{ key: "a" }, { key: "c" }], false);
     expect(Object.keys(getState().parts)).toEqual(["b"]);
   });
 
@@ -230,8 +256,118 @@ describe("parts, testing out, and the plan", () => {
     expect(getState().plan.hoursPerWeek).toBe(30);
   });
 
-  it("accepts an export that only holds parts", () => {
+  it("accepts an export that only holds parts", async () => {
     expect(importState('{"parts": {"a": true}}')).toBe(true);
+    await finishMigration();
     expect(getState().parts.a).toBe(true);
+  });
+
+  it("keeps a finish date, and refuses one that is not a real day", () => {
+    setHoursPerWeek(10);
+    setFinishBy("2027-03-31");
+    expect(getState().plan).toEqual({ hoursPerWeek: 10, finishBy: "2027-03-31" });
+    setFinishBy("2027-02-30");
+    expect(getState().plan).toEqual({ hoursPerWeek: 10, finishBy: null });
+  });
+
+  it("saves path choices and goes back to the recommended ones", () => {
+    setPathChoice("cloud", "aws");
+    setToolChoice("vector-store", "qdrant");
+    expect(getState().path).toEqual({ cloud: "aws", tools: { "vector-store": "qdrant" } });
+    expect(importState(exportState())).toBe(true);
+    expect(getState().path.tools["vector-store"]).toBe("qdrant");
+    resetPath();
+    expect(getState().path).toEqual({ tools: {} });
+  });
+});
+
+describe("saves from v1.0.0-beta.1", () => {
+  const oldKeys = Object.keys(beta1Parts);
+
+  /** What beta.1 wrote for a learner who had ticked everything. */
+  const beta1Save = (): string =>
+    JSON.stringify({
+      version: 1,
+      edition: "2026",
+      exercises: {},
+      lessons: {},
+      checks: {},
+      criteria: { "04-rag.1": true },
+      parts: Object.fromEntries(oldKeys.map((key) => [key, true])),
+      testedOut: {},
+      sqlDrills: {},
+      plan: { hoursPerWeek: 20 },
+      lastVisited: { lessonSlug: "05-files-and-json", at: "2026-11-20T10:00:00.000Z" },
+    });
+
+  it("moves every tick, with its wording, when a backup is imported", async () => {
+    expect(importState(beta1Save())).toBe(true);
+    await finishMigration();
+    const state = getState();
+    expect(Object.keys(state.parts)).toHaveLength(oldKeys.length);
+    for (const [key, text] of Object.entries(beta1Parts)) {
+      const moved = upgradePartKey(key, text);
+      expect(state.parts[moved], text).toBe(true);
+      expect(state.wording[moved]).toBe(text);
+    }
+    expect(state.legacyParts).toBeUndefined();
+    expect(state).toMatchObject({
+      version: 2,
+      criteria: { "04-rag.1": true },
+      plan: { hoursPerWeek: 20, finishBy: null },
+      lastWorked: { phase: "01-foundations", topic: "05-files-and-json" },
+    });
+  });
+
+  it("moves them once: a later export and import changes nothing", async () => {
+    importState(beta1Save());
+    await finishMigration();
+    const first = exportState();
+    importState(first);
+    await finishMigration();
+    expect(exportState()).toBe(first);
+  });
+
+  it("loses nothing if the save is exported before the move finishes", async () => {
+    importState(beta1Save());
+    const midway = exportState();
+    resetAll();
+    importState(midway);
+    await finishMigration();
+    expect(Object.keys(getState().parts)).toHaveLength(oldKeys.length);
+  });
+
+  it("keeps a tick made while the move was still loading", async () => {
+    importState(beta1Save());
+    setPart("04-rag/resources/new", true, "Something new");
+    await finishMigration();
+    expect(getState().parts["04-rag/resources/new"]).toBe(true);
+    expect(Object.keys(getState().parts)).toHaveLength(oldKeys.length + 1);
+  });
+});
+
+describe("remembered wording", () => {
+  it("is stored with a tick and dropped with it", () => {
+    setPart("p/s/1", true, "Read the docs");
+    setCriterion("p.0", true, "I can explain it");
+    expect(getState().wording).toEqual({ "p/s/1": "Read the docs", "p.0": "I can explain it" });
+    setPart("p/s/1", false);
+    expect(getState().wording).toEqual({ "p.0": "I can explain it" });
+  });
+
+  it("is filled in for older ticks but never overwritten", () => {
+    setPart("p/s/1", true);
+    setPart("p/s/2", true, "Original wording");
+    rememberWording({ "p/s/1": "One", "p/s/2": "Newer wording", "p/s/3": "Not ticked" });
+    expect(getState().wording).toEqual({ "p/s/1": "One", "p/s/2": "Original wording" });
+  });
+
+  it("can be accepted, or forgotten along with the tick", () => {
+    setCriterion("p.0", true, "Old");
+    acceptWording("p.0", "New");
+    expect(getState().wording["p.0"]).toBe("New");
+    forgetTicks(["p.0"]);
+    expect(getState().criteria).toEqual({});
+    expect(getState().wording).toEqual({});
   });
 });

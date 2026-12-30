@@ -93,7 +93,7 @@ export function Check({ check }: { check: CheckData }) {
                     showAsCorrect
                       ? "border-done/60 bg-done/10"
                       : showAsWrong
-                        ? "border-red-500/50 bg-red-500/8"
+                        ? "border-danger/50 bg-danger/8"
                         : "border-line hover:border-line-strong hover:bg-sunken"
                   }`}
                 >
@@ -104,7 +104,7 @@ export function Check({ check }: { check: CheckData }) {
                           <path d="M4 12.5l5.5 5.5L20 6.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       ) : showAsWrong ? (
-                        <svg viewBox="0 0 24 24" className="size-4 text-red-500" fill="none" stroke="currentColor" strokeWidth="3">
+                        <svg viewBox="0 0 24 24" className="size-4 text-danger" fill="none" stroke="currentColor" strokeWidth="3">
                           <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
                         </svg>
                       ) : (

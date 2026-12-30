@@ -228,8 +228,8 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
         </div>
 
         {runError ? (
-          <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/8 p-3">
-            <p className="text-sm font-medium text-red-500">
+          <div className="mt-3 rounded-lg border border-danger/30 bg-danger/8 p-3">
+            <p className="text-sm font-medium text-danger">
               Your code could not be imported — usually a syntax error.
             </p>
             <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs text-muted">
@@ -484,7 +484,7 @@ function ExerciseCard({
                         <path d="M4 12.5l5.5 5.5L20 6.5" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" className="size-3.5 text-red-500" fill="none" stroke="currentColor" strokeWidth="3.5">
+                      <svg viewBox="0 0 24 24" className="size-3.5 text-danger" fill="none" stroke="currentColor" strokeWidth="3.5">
                         <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
                       </svg>
                     )}

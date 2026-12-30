@@ -22,15 +22,21 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rewriteLinks, splitTitle } from "./links.ts";
-import { annotateCheckboxes, extractParts, type Part } from "./parts.ts";
+import { annotateCheckboxes, extractParts, plainText, type Part } from "./parts.ts";
 
 const SITE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = resolve(SITE_ROOT, "..");
 
-/** `- **Goal:** ...` (phase 1) and `**Goal:** ...` (phases 2-8) are both in use. */
+/**
+ * One of a phase doc's header lines, as plain text: it is shown in the page header and in
+ * search, neither of which renders markdown, so `code` marks would appear as backticks.
+ *
+ * `- **Goal:** ...` (phase 1) and `**Goal:** ...` (phases 2-8) are both in use.
+ */
 function extractMeta(markdown: string, label: string): string | undefined {
   const pattern = new RegExp(`^\\s*(?:-\\s*)?\\*\\*${label}:\\*\\*\\s*(.+)$`, "im");
-  return pattern.exec(markdown)?.[1]?.trim().replace(/\s{2,}$/, "");
+  const line = pattern.exec(markdown)?.[1];
+  return line === undefined ? undefined : plainText(line);
 }
 
 /** Remove the meta lines once they have been hoisted into the page header. */
@@ -153,6 +159,15 @@ export function curriculumLoader(options: MarkdownLoaderOptions): Loader {
         if (trackParts) {
           rendered.html = annotateCheckboxes(rendered.html, parts);
         }
+        // `Part.headingIndex` counts H2s and H3s in the order the renderer listed them.
+        const anchors = (rendered.metadata?.headings ?? [])
+          .filter((heading) => heading.depth === 2 || heading.depth === 3)
+          .map((heading) => heading.slug);
+        const anchorOf = (part: Part): string => {
+          const anchor = anchors[part.headingIndex];
+          if (!anchor) throw new Error(`${dir}/${file}: no heading found for "${part.sectionTitle}"`);
+          return anchor;
+        };
 
         const data = await parseData({
           id,
@@ -165,7 +180,7 @@ export function curriculumLoader(options: MarkdownLoaderOptions): Loader {
             effort: extractMeta(raw, "Effort"),
             exitCriteria: criteria,
             exitCriteriaHeading: criteriaHeading,
-            parts,
+            parts: parts.map((part) => ({ ...part, anchor: anchorOf(part) })),
             sourcePath: `${dir}/${file}`,
           },
         });

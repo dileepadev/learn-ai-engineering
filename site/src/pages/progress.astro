@@ -1,11 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ProgressManager } from "../components/ProgressManager.tsx";
-import { loadPhases } from "../lib/phaseList.ts";
+import { loadPhaseDetails } from "../lib/phaseList.ts";
 
 // Totals come from the docs at build time, so they move when a criterion or part is added
 // instead of going stale as a hand-typed number.
-const phases = await loadPhases();
+const phases = await loadPhaseDetails();
 ---
 
 <Base

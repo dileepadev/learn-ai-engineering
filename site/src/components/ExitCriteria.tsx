@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useProgress, useHydrated } from "../lib/useProgress.ts";
 import { criterionKey } from "../lib/curriculum.ts";
-import { setCriterion } from "../lib/progress.ts";
+import { rememberWording, setCriterion } from "../lib/progress.ts";
+import { plainText } from "../lib/parts.ts";
 import { InlineMarkdown } from "./InlineMarkdown.tsx";
 
 interface Criterion {
@@ -28,6 +30,13 @@ interface ExitCriteriaProps {
 export function ExitCriteria({ phaseSlug, criteria, heading = "Exit criteria" }: ExitCriteriaProps) {
   const state = useProgress();
   const hydrated = useHydrated();
+
+  // Ticks from before wording was kept get it now (see `rememberWording`).
+  useEffect(() => {
+    rememberWording(
+      Object.fromEntries(criteria.map((c) => [criterionKey(phaseSlug, c.index), plainText(c.text)])),
+    );
+  }, [criteria, phaseSlug, state]);
 
   const done = criteria.filter((c) => state.criteria[criterionKey(phaseSlug, c.index)]).length;
 
@@ -59,7 +68,7 @@ export function ExitCriteria({ phaseSlug, criteria, heading = "Exit criteria" }:
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={(event) => setCriterion(key, event.target.checked)}
+                  onChange={(event) => setCriterion(key, event.target.checked, plainText(criterion.text))}
                   className="mt-1 size-4 shrink-0 cursor-pointer accent-accent"
                 />
                 <span className={`text-base leading-relaxed ${checked ? "line-through decoration-faint" : ""}`}>

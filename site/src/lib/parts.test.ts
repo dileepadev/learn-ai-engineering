@@ -10,7 +10,15 @@ import { describe, expect, it } from "vitest";
 // replaced remark with Sätteri as the default processor; if Astro switches again, this
 // import has to follow, or the test checks a renderer the site no longer uses.
 import { createSatteriMarkdownProcessor as createMarkdownProcessor } from "@astrojs/markdown-satteri";
-import { annotateCheckboxes, extractParts, hashText, plainText, slugify } from "./parts.ts";
+import beta1Parts from "../data/beta1-parts.json" with { type: "json" };
+import {
+  annotateCheckboxes,
+  extractParts,
+  hashText,
+  plainText,
+  slugify,
+  upgradePartKey,
+} from "./parts.ts";
 
 const PHASES_DIR = fileURLToPath(new URL("../../../phases", import.meta.url));
 
@@ -89,7 +97,7 @@ describe("extractParts", () => {
     expect(first.section).toBe("core-skills.embeddings");
     expect(first.sectionTitle).toBe("Embeddings");
     expect(first.key).toBe(
-      `04-rag/core-skills.embeddings/${hashText("what an embedding is (docs).")}`,
+      `04-rag/core-skills.embeddings/${hashText("what an embedding is docs")}`,
     );
   });
 
@@ -99,6 +107,15 @@ describe("extractParts", () => {
       .replace("https://x.y", "https://fixed.example");
     const keys = new Set(extractParts(edited, "04-rag").parts.map((part) => part.key));
     for (const part of parts) expect(keys.has(part.key)).toBe(true);
+  });
+
+  it("keeps a key when only punctuation, case, or emphasis changes", () => {
+    const edited = doc
+      .replace("- Hosted vs open-source models.", "- Hosted, vs. *Open source* models")
+      .replace("1. Ingest the corpus.", "1. Ingest: the corpus");
+    expect(extractParts(edited, "04-rag").parts.map((part) => part.key)).toEqual(
+      parts.map((part) => part.key),
+    );
   });
 
   it("retires a key when the wording changes", () => {
@@ -153,6 +170,21 @@ describe("the real phase docs", () => {
 
   it("finds all eight phase docs", () => {
     expect(files).toHaveLength(8);
+  });
+
+  it("still has every part v1.0.0-beta.1 had, so no learner's tick is retired", () => {
+    const current = new Set(
+      files.flatMap((file) =>
+        extractParts(
+          readFileSync(join(PHASES_DIR, file), "utf-8").replace(/^- \[ \] .*$/gm, ""),
+          file.replace(/\.md$/, ""),
+        ).parts.map((part) => part.key),
+      ),
+    );
+    const lost = Object.entries(beta1Parts).filter(
+      ([key, text]) => !current.has(upgradePartKey(key, text)),
+    );
+    expect(lost.map(([, text]) => text)).toEqual([]);
   });
 
   for (const file of files) {

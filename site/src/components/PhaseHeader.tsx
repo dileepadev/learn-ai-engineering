@@ -1,6 +1,7 @@
 import { useProgress, useHydrated } from "../lib/useProgress.ts";
-import { describeBreakdown, phaseProgress, type PhaseCounts } from "../lib/curriculum.ts";
+import { describeBreakdown, phaseProgress, sectionProgress, type PhaseCounts } from "../lib/curriculum.ts";
 import { ProgressBar } from "./ProgressRing.tsx";
+import { StatusIcon } from "./StatusIcon.tsx";
 import { Breadcrumbs } from "./Breadcrumbs.tsx";
 import { Celebration } from "./Celebration.tsx";
 
@@ -33,6 +34,7 @@ export function PhaseHeader({
   const state = useProgress();
   const hydrated = useHydrated();
   const progress = phaseProgress(slug, counts, state);
+  const sections = sectionProgress(counts, state);
 
   return (
     <header>
@@ -80,6 +82,28 @@ export function PhaseHeader({
             counts, and each section has a one-click “mark section done”.
           </p>
         </div>
+      ) : null}
+
+      {/* The phase at a glance. Sections can be done in any order, so each is a way in. */}
+      {sections.length > 0 ? (
+        <nav aria-label="Sections of this phase" className="mt-5">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.anchor}`}
+                  className="flex h-full items-start gap-2.5 rounded-lg border border-line bg-raised px-3 py-2 text-sm leading-snug transition-colors hover:border-line-strong"
+                >
+                  <StatusIcon status={hydrated ? section.status : null} className="mt-0.5 size-4" />
+                  <span className="min-w-0 flex-1">{section.title}</span>
+                  <span className="mt-px shrink-0 text-xs tabular-nums text-muted">
+                    {hydrated ? `${section.done}/${section.total}` : section.total}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       ) : null}
 
       <Celebration status={progress.status} hydrated={hydrated} message={`Phase ${Number(number)} complete. Well done!`} />
