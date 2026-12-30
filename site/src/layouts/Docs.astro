@@ -83,7 +83,10 @@ const navPhases = (await loadPhases()).map(({ slug, number, title: phaseTitle })
     </div>
 
     <div class="hidden w-56 shrink-0 xl:block">
-      <div class="thin-scrollbar sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-14">
+      <div
+        class="thin-scrollbar sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-14"
+        data-scroll-container
+      >
         <OnThisPage client:idle items={toc} />
       </div>
     </div>

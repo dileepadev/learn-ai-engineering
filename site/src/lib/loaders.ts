@@ -21,6 +21,7 @@ import type { Loader, LoaderContext } from "astro/loaders";
 import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { styleCallouts } from "./callouts.ts";
 import { rewriteLinks, splitTitle } from "./links.ts";
 import { annotateCheckboxes, extractParts, plainText, type Part } from "./parts.ts";
 
@@ -159,6 +160,7 @@ export function curriculumLoader(options: MarkdownLoaderOptions): Loader {
         const rendered = await renderMarkdown(markdown, {
           fileURL: new URL(`file://${absolutePath}`),
         });
+        rendered.html = styleCallouts(rendered.html);
         if (trackParts) {
           rendered.html = annotateCheckboxes(rendered.html, parts);
         }

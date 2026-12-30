@@ -252,7 +252,7 @@ export function Dashboard({ phases, choices }: DashboardProps) {
 
       {/* ---- All eight phases: the whole journey ---- */}
       {/* `id` is where the header's "Roadmap" link lands. */}
-      <section id="roadmap" className="mt-16 scroll-mt-20">
+      <section id="roadmap" className="mt-16">
         <h2 className="text-xl font-semibold tracking-tight">The roadmap</h2>
         <p className="mt-1 text-sm text-muted">
           The order is a recommendation. Start anywhere: every phase tracks its own parts and

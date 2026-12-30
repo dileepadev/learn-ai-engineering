@@ -143,7 +143,7 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
 
   if (loadError) {
     return (
-      <section id="drills" className="mt-16 scroll-mt-20 rounded-xl border border-line bg-raised p-5">
+      <section id="drills" className="mt-16 rounded-xl border border-line bg-raised p-5">
         <h2 className="text-lg font-semibold">Drills could not be loaded</h2>
         <p className="mt-1 text-sm text-muted">{loadError}</p>
       </section>
@@ -152,7 +152,7 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
 
   if (!topic) {
     return (
-      <section id="drills" className="mt-16 scroll-mt-20">
+      <section id="drills" className="mt-16">
         <div className="h-7 w-32 animate-pulse rounded bg-sunken" />
         <div className="mt-5 space-y-3">
           {[0, 1, 2].map((row) => (
@@ -171,7 +171,7 @@ export function DrillRunner({ topicId }: DrillRunnerProps) {
   ).length;
 
   return (
-    <section id="drills" className="mt-16 scroll-mt-20">
+    <section id="drills" className="mt-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Drills</h2>
@@ -522,7 +522,7 @@ function ExerciseCard({
  */
 function SqlDrills({ topic }: { topic: TopicDetail }) {
   return (
-    <section id="drills" className="mt-16 scroll-mt-20">
+    <section id="drills" className="mt-16">
       <h2 className="text-2xl font-semibold tracking-tight">SQL drills</h2>
       <p className="mt-1 text-sm text-muted">
         These need a running Postgres, so they are self-assessed. Start the container, work
