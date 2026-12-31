@@ -11,13 +11,13 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
-New features and improvements are being actively developed for the next release, the `2027 edition` (`v1.0.0`).
+- Changes for the next release are available in development branches.
 
-## [1.0.0-beta.2] - 2026-12-31
+## [v1.0.0-beta.2] - 2026-12-31
 
 The second preview of the **2026 edition**. Progress survives edits to the curriculum, any order works, and you can choose your own cloud, language and tools. The 2027 edition, the first stable release, follows in 2027.
 
-### Added
+### Added - v1.0.0-beta.2
 
 - **Choose your path.** A new page to pick a cloud (Azure, AWS or Google Cloud), Python or TypeScript, and one tool per category. Every phase page shows the matching stack. The choices live in `site/src/content/choices.json`; `STACK.md` carries the same tables, and a test fails if the two disagree. Phase docs and drills stay in Python.
 - **A free path and a paid cost in every phase**, with the assumptions behind each figure, on the site and in the docs.
@@ -29,7 +29,7 @@ The second preview of the **2026 edition**. Progress survives edits to the curri
 - An icon on links that leave the site, and text selection and scrollbar colours for both themes.
 - Site checks on pull requests, without deploying.
 
-### Changed
+### Changed - v1.0.0-beta.2
 
 - **Any order works.** "Continue", "You are here" and the planner follow what you last worked on. A new learner still starts at Phase 1.
 - **The planner after 31 December 2026.** Once the edition's date has passed or can no longer be met, it asks for a date instead of saying the window has closed.
@@ -40,7 +40,7 @@ The second preview of the **2026 edition**. Progress survives edits to the curri
 - Redesigned phase cards on the About page.
 - Dependencies updated within their current major versions.
 
-### Fixed
+### Fixed - v1.0.0-beta.2
 
 - **"On this page" lit the item above the one you clicked.** Two scroll offsets were added together. The clicked item now stays lit until you scroll.
 - GitHub callouts such as `[!TIP]` showed their marker as text. They are now styled boxes.
@@ -48,11 +48,11 @@ The second preview of the **2026 edition**. Progress survives edits to the curri
 - Faint text, code comments and some code colours were below the 4.5:1 contrast that small text needs.
 - The stack panel on phase pages skipped a heading level.
 
-## [1.0.0-beta.1] - 2026-11-12
+## [v1.0.0-beta.1] - 2026-11-12
 
 The **2026 edition**, released as a preview: the fast, hands-on pass over the roadmap, built to be finished by 31 December 2026. It is a pre-release because the 2027 edition, the complete, in-depth curriculum, will be the first stable release, `v1.0.0`. Fixes to this edition ship as `v1.0.0-beta.2`, `beta.3`, and so on (see "Editions" in `AGENTS.md`).
 
-### Added
+### Added - v1.0.0-beta.1
 
 - **Site navigation redesign.** The site already tracked progress well, but it was hard to get around: "Phases" always opened Phase 1, long pages had no contents, lessons did not show their neighbours, and phones lost header links outright. Now:
   - **Course sidebar** on phase, lesson, and role pages: all eight phases with live status, Phase 1's twelve topics nested (open automatically when you are in Part A), and the current page highlighted and scrolled into view.
@@ -84,7 +84,7 @@ The **2026 edition**, released as a preview: the fast, hands-on pass over the ro
 - Phase 1 Part A learning module under `phases/01-foundations/part-a/` — twelve topics, each with a lesson, a drill file of typed stubs, a pytest specification, and a commented reference solution. Topic 00 covers Python from scratch (variables, numbers, strings, conditionals, loops) for use as a refresher or a first encounter.
 - Postgres container, seeded schema, and query drills for the Part A SQL topic (`phases/01-foundations/part-a/sql/`).
 
-### Changed
+### Changed - v1.0.0-beta.1
 
 - **A shorter README.** It drops the dated "Finishing in 2026" schedule, the "Who this is for" note, and the Progress checklist (progress is tracked on the site), and describes the site as it is now. The stack tables move to [STACK.md](STACK.md), which `AGENTS.md` now names as the stack to stay inside. 171 lines → 96.
 - **Progress is easy to find.** The only route to it was an unlabelled mini-bar in the header, shown only from 1024px up, so people did not know it was clickable and phones had no way in apart from the footer. The header now has a labelled **Progress** button showing your percentage at every width, phones included. The dashboard's progress ring links to the page and says "See your progress →", and the menu drawer and footer say "Your progress" instead of "Manage progress". The page itself leads with what people came for, which is the overall ring, a Continue button, and a bar and breakdown for each phase, with backup, import, and reset below. On tablets (768–1023px) the Role link moves into the menu to make room. `smoke.mjs` checks the button on desktop and on a phone.
@@ -100,7 +100,7 @@ The **2026 edition**, released as a preview: the fast, hands-on pass over the ro
 - `phases/01-foundations.md`: Part A now links to its worked-out drills.
 - Branch policy: `main` is no longer described as protected. The repository owner commits to it directly; outside contributors still fork and open a pull request. Updated in `BRANCH_NAMING_GUIDELINES.md`, `AGENTS.md`, and `CLAUDE.md`.
 
-### Fixed
+### Fixed - v1.0.0-beta.1
 
 - Site unit tests failed on Node 25 and later. Node now ships a global `localStorage` that is `undefined` without `--localstorage-file`, and it shadowed jsdom's, so every `progress.test.ts` case died in `beforeEach`. `vitest.config.ts` passes `--no-experimental-webstorage`, the flag name Node 24 (CI) also accepts.
 - The site no longer scrolls sideways on phones. Inline code in lessons and phase docs wraps instead of running off the screen (it was `white-space: nowrap`). The header fits one row from 320px wide, shedding the Dashboard link, progress gauge, and edition badge by breakpoint; between 640px and 767px the site name had been wrapping onto two lines. Measured on every page type at nine widths from 320px to 1280px.
@@ -108,10 +108,11 @@ The **2026 edition**, released as a preview: the fast, hands-on pass over the ro
 
 <!-- e.g., -->
 <!-- Unreleased -->
-<!-- v1.1.0 -->
-<!-- v1.0.0 -->
+<!-- v2.0.0 -->
+<!-- v1.0.0-beta.2 -->
 <!-- v1.0.0-beta.1 -->
 <!-- v0.0.1 -->
 
-[Unreleased]: https://github.com/dileepadev/learn-ai-engineering/compare/v1.0.0-beta.1...HEAD
-[1.0.0-beta.1]: https://github.com/dileepadev/learn-ai-engineering/releases/tag/v1.0.0-beta.1
+[Unreleased]: https://github.com/dileepadev/learn-ai-engineering/branches
+[v1.0.0-beta.1]: https://github.com/dileepadev/learn-ai-engineering/releases/tag/v1.0.0-beta.1
+[v1.0.0-beta.2]: https://github.com/dileepadev/learn-ai-engineering/releases/tag/v1.0.0-beta.2
